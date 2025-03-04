@@ -19,6 +19,13 @@ jobs:
       - name: Install dependencies
         run: pip install openai jq
 
+      - name: Debug PR Number
+        run: |
+          echo "GITHUB_REF: $GITHUB_REF"
+          echo "PR Number: ${{ github.event.pull_request.number }}"
+          echo "Repository: ${{ github.repository }}"
+          echo "Actor: ${{ github.actor }}"
+
       - name: Analyze code with ChatGPT
         id: chatgpt_review
         env:
