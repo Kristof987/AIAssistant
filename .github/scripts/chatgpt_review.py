@@ -36,7 +36,7 @@ def get_chatgpt_suggestions(code):
         return f"Error: Unable to get ChatGPT review (status {response.status_code})."
 
     response_json = response.json()
-
+    print(response_json)
     # Check if 'choices' key exists and has content
     if "choices" in response_json and len(response_json["choices"]) > 0:
         return response_json["choices"][0]["message"]["content"]
