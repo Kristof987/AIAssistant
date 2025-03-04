@@ -20,18 +20,32 @@ jobs:
         id: changed-files
         uses: tj-actions/changed-files@v35
 
+      - name: Debug PR Number
+        run: |
+          echo "GITHUB_REF: $GITHUB_REF"
+          echo "PR Number: ${{ github.event.pull_request.number }}"
+          echo "Repository: ${{ github.repository }}"
+          echo "Actor: ${{ github.actor }}"
+
       - name: Install dependencies
-        run: pip install openai requests
+        run: pip install openai requests jq
 
       - name: Analyze modified files with ChatGPT
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
+          RESPONSE=""
           for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
-            python .github/scripts/chatgpt_review.py "$file"
+            echo "Processing file: $file"
+            OUTPUT=$(python .github/scripts/chatgpt_review.py "$file")
+            RESPONSE="${RESPONSE}\n### Review for $file\n${OUTPUT}"
           done
+          echo "RESPONSE<<EOF" >> $GITHUB_ENV
+          echo -e "$RESPONSE" >> $GITHUB_ENV
+          echo "EOF" >> $GITHUB_ENV
 
       - name: Post review as PR comment
+        if: env.RESPONSE != ''
         uses: peter-evans/create-or-update-comment@v3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
