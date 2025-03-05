@@ -34,6 +34,8 @@ def get_chatgpt_suggestions(code):
         ]
     }
     response = requests.post(url, headers=headers, json=data)
+    print("RESPONSE")
+    print(response)
     if response.status_code == 200:
         return response.json().get("choices", [{}])[0].get("message", {}).get("content", "No suggestions received.")
     else:
