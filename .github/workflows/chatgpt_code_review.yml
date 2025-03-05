@@ -22,8 +22,7 @@ jobs:
 
       - name: Debug Token
         run: |
-          echo "GitHub Token Length: ${#GH_PAT}"
-          echo "GitHub Token Length: ${#secrets.GH_PAT}"
+          echo "GitHub Token Length: $(echo -n "${{ secrets.GH_PAT }}" | wc -c)"
 
       - name: Debug PR Number
         run: |
