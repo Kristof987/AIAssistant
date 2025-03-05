@@ -20,6 +20,11 @@ jobs:
         id: changed-files
         uses: tj-actions/changed-files@v35
 
+      - name: Debug Token
+        run: |
+          echo "GitHub Token Length: ${#GH_PAT}"
+          echo "GitHub Token Length: ${#secrets.GH_PAT}"
+
       - name: Debug PR Number
         run: |
           echo "GITHUB_REF: $GITHUB_REF"
@@ -49,7 +54,9 @@ jobs:
       - name: Post review as PR comment
         if: env.RESPONSE != ''
         uses: peter-evans/create-or-update-comment@v3
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}  # ✅ Ensure it's passed correctly
         with:
-          token: ${{ secrets.GH_PAT }}
+          token: ${{ secrets.GH_PAT }}  # ✅ Explicitly use GH_PAT
           issue-number: ${{ github.event.pull_request.number }}
           body: "### ChatGPT Code Review Suggestions\n\n${{ env.RESPONSE }}"
