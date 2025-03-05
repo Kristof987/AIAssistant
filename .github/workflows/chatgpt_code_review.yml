@@ -21,4 +21,4 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python review_pr.py ${{ github.event.pull_request.diff_url }} ${{ github.event.pull_request.number }}
+        run: python chatgpt_review.py ${{ github.event.pull_request.diff_url }} ${{ github.event.pull_request.number }}
