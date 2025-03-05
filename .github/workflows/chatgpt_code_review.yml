@@ -45,7 +45,6 @@ jobs:
             fi
           done
 
-
       - name: Install dependencies
         run: pip install openai jq
 
