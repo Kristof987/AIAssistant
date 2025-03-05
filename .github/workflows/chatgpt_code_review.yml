@@ -30,15 +30,17 @@ jobs:
       - name: Install dependencies
         run: pip install openai requests jq
 
-      - name: Analyze modified files with ChatGPT
+      - name: Analyze modified Python and HTML files with ChatGPT
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           RESPONSE=""
           for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
-            echo "Processing file: $file"
-            OUTPUT=$(python .github/scripts/chatgpt_review.py "$file")
-            RESPONSE="${RESPONSE}\n### Review for $file\n${OUTPUT}"
+            if [[ "$file" == *.py || "$file" == *.html ]]; then
+              echo "Processing file: $file"
+              OUTPUT=$(python .github/scripts/chatgpt_review.py "$file")
+              RESPONSE="${RESPONSE}\n### Review for $file\n${OUTPUT}"
+            fi
           done
           echo "RESPONSE<<EOF" >> $GITHUB_ENV
           echo -e "$RESPONSE" >> $GITHUB_ENV
@@ -48,6 +50,6 @@ jobs:
         if: env.RESPONSE != ''
         uses: peter-evans/create-or-update-comment@v3
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.GH_PAT }}
           issue-number: ${{ github.event.pull_request.number }}
           body: "### ChatGPT Code Review Suggestions\n\n${{ env.RESPONSE }}"
