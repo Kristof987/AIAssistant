@@ -26,11 +26,16 @@ jobs:
       - name: Print modified files' content
         run: |
           for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
+            if [[ -f "$file" ]]; then  # ✅ Check if file exists before reading
             echo "Processing file: $file"
-            echo "--------------------------------"
-            cat "$file"
-            echo "\n--------------------------------"
+              echo "--------------------------------"
+              cat "$file"
+              echo "--------------------------------"
+            else
+              echo "File not found: $file (Skipping)"
+            fi
           done
+
 
       - name: Install dependencies
         run: pip install openai jq
