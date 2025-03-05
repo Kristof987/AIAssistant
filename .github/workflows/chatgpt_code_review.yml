@@ -1,4 +1,4 @@
-name: ChatGPT Code Review
+name: ChatGPT Code Review Debug
 
 on:
   pull_request:
@@ -6,7 +6,7 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
+  pull-requests: write  # ✅ Ensures the action can post PR comments
 
 jobs:
   review:
@@ -16,20 +16,6 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v3
 
-      - name: Get changed files
-        id: changed-files
-        uses: tj-actions/changed-files@v35
-
-      - name: Debug Token
-        run: |
-          echo "GitHub Token Length: $(echo -n "${{ secrets.GH_PAT }}" | wc -c)"
-
-      - name: Debug GH_PAT Token via API
-        run: |
-          curl -H "Authorization: token ${{ secrets.GH_PAT }}" \
-               -H "Accept: application/vnd.github.v3+json" \
-               https://api.github.com/repos/${{ github.repository }}
-
       - name: Debug PR Number
         run: |
           echo "GITHUB_REF: $GITHUB_REF"
@@ -38,30 +24,22 @@ jobs:
           echo "Actor: ${{ github.actor }}"
 
       - name: Install dependencies
-        run: pip install openai requests jq
+        run: pip install openai jq
 
-      - name: Analyze modified Python and HTML files with ChatGPT
+      - name: Analyze code with ChatGPT
+        id: chatgpt_review
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
-          RESPONSE=""
-          for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
-            if [[ "$file" == *.py || "$file" == *.html ]]; then
-              echo "Processing file: $file"
-              OUTPUT=$(python .github/scripts/chatgpt_review.py "$file")
-              RESPONSE="${RESPONSE}\n### Review for $file\n${OUTPUT}"
-            fi
-          done
-          echo "RESPONSE<<EOF" >> $GITHUB_ENV
-          echo -e "$RESPONSE" >> $GITHUB_ENV
-          echo "EOF" >> $GITHUB_ENV
+          RESPONSE=$(curl -s -X POST "https://api.openai.com/v1/chat/completions" \
+          -H "Authorization: Bearer $OPENAI_API_KEY" \
+          -H "Content-Type: application/json" \
+          -d '{"model": "gpt-4", "messages": [{"role": "system", "content": "You are a professional code reviewer."}, {"role": "user", "content": "Review the following code and suggest improvements: <code content>"}]}' | jq -r '.choices[0].message.content')
+          echo "RESPONSE=$RESPONSE" >> $GITHUB_ENV
 
       - name: Post review as PR comment
-        if: env.RESPONSE != ''
         uses: peter-evans/create-or-update-comment@v3
-        env:
-          GH_PAT: ${{ secrets.GH_PAT }}  # ✅ Ensure it's passed correctly
         with:
-          token: ${{ secrets.GH_PAT }}  # ✅ Explicitly use GH_PAT
+          token: ${{ secrets.GITHUB_TOKEN }}
           issue-number: ${{ github.event.pull_request.number }}
           body: "### ChatGPT Code Review Suggestions\n\n${{ env.RESPONSE }}"
