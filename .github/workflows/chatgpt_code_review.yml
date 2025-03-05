@@ -1,4 +1,4 @@
-name: ChatGPT Code Review Debug
+name: ChatGPT Code Review
 
 on:
   pull_request:
@@ -6,7 +6,7 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write  # ✅ Ensures the action can post PR comments
+  pull-requests: write  # ✅ Ensures we can post PR comments
 
 jobs:
   review:
@@ -16,15 +16,17 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v3
 
-      - name: Debug PR Number
+      - name: Get changed files
+        id: changed-files
+        uses: tj-actions/changed-files@v35
+
+      - name: Debug Changed Files
         run: |
-          echo "GITHUB_REF: $GITHUB_REF"
-          echo "PR Number: ${{ github.event.pull_request.number }}"
-          echo "Repository: ${{ github.repository }}"
-          echo "Actor: ${{ github.actor }}"
+          echo "Changed files:"
+          echo "${{ steps.changed-files.outputs.all_changed_files }}"
 
       - name: Install dependencies
-        run: pip install openai jq
+        run: pip install openai requests jq
 
       - name: Analyze modified Python and HTML files with ChatGPT
         env:
@@ -35,6 +37,13 @@ jobs:
             if [[ "$file" == *.py || "$file" == *.html ]]; then
               echo "Processing file: $file"
               CONTENT=$(cat "$file" | head -c 5000)  # Limit to first 5000 chars
+              
+              if [ -z "$CONTENT" ]; then
+                echo "File $file is empty or unreadable."
+                continue
+              fi
+              
+              echo "Sending to ChatGPT API..."
               OUTPUT=$(curl -s -X POST "https://api.openai.com/v1/chat/completions" \
               -H "Authorization: Bearer $OPENAI_API_KEY" \
               -H "Content-Type: application/json" \
@@ -45,15 +54,25 @@ jobs:
                   {"role": "user", "content": "Review the following code and suggest improvements:\n\n'"$CONTENT"'"}
                 ]
               }' | jq -r '.choices[0].message.content')
-          
+
+              echo "ChatGPT Response for $file:"
+              echo "$OUTPUT"
+
               RESPONSE="${RESPONSE}\n### Review for $file\n${OUTPUT}"
             fi
           done
+
+          if [ -z "$RESPONSE" ]; then
+            echo "No response generated. Exiting."
+            exit 1
+          fi
+
           echo "RESPONSE<<EOF" >> $GITHUB_ENV
           echo -e "$RESPONSE" >> $GITHUB_ENV
           echo "EOF" >> $GITHUB_ENV
 
       - name: Post review as PR comment
+        if: env.RESPONSE != ''
         uses: peter-evans/create-or-update-comment@v3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
