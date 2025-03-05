@@ -57,8 +57,9 @@ def main():
         sys.exit(1)
 
     file_path = sys.argv[1]
+    code = sys.argv[2]
     print(f"Reviewing file: {file_path}")
-    code = get_file_content(file_path)
+    #code = get_file_content(file_path)
     suggestions = get_chatgpt_suggestions(code)
     comment = f"### Review for `{file_path}`\n\n{suggestions}"
     post_comment_on_pr(comment)

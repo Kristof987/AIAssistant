@@ -58,7 +58,8 @@ jobs:
             if [[ -f "$file" ]]; then  # ✅ Check if file exists before reading
             echo "Processing file: $file"
               echo "--------------------------------"
-              python .github/scripts/chatgpt_review.py "$file"
+              CONTENT = cat "$file"
+              python .github/scripts/chatgpt_review.py "$file" "$CONTENT"
               echo "--------------------------------"
             else
               echo "File not found: $file (Skipping)"
