@@ -50,6 +50,7 @@ def post_review(review, pull_request_number, github_token):
 
 if __name__ == "__main__":
     diff_url = sys.argv[1]
+    print(f"Diff URL: {diff_url}")
     pull_request_number = sys.argv[2]
     diff = get_diff(diff_url)
     review = generate_review(diff, os.environ.get("OPENAI_API_KEY"))
