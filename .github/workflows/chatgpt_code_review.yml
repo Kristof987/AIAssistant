@@ -36,7 +36,7 @@ jobs:
         run: |
           for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
             if [[ -f "$file" ]]; then  # ✅ Check if file exists before reading
-            echo "Processing file: $file"
+              echo "Processing file: $file"
               echo "--------------------------------"
               cat "$file"
               echo "--------------------------------"
@@ -53,11 +53,11 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
-           for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
+          for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
             if [[ -f "$file" ]]; then  # ✅ Check if file exists before reading
-            echo "Processing file: $file"
+              echo "Processing file: $file"
               echo "--------------------------------"
-              CONTENT = cat "$file"
+              CONTENT=$(cat "$file")  # ✅ Fixed assignment (no spaces around =)
               python .github/scripts/chatgpt_review.py "$file" "$CONTENT"
               echo "--------------------------------"
             else
