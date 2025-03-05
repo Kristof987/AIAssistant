@@ -64,7 +64,7 @@ def main():
     #code = get_file_content(file_path)
     suggestions = get_chatgpt_suggestions(code)
     comment = f"### Review for `{file_path}`\n\n{suggestions}"
-    post_comment_on_pr(comment)
+    print(comment)
 
 
 if __name__ == "__main__":

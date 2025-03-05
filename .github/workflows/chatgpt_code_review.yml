@@ -58,7 +58,8 @@ jobs:
               echo "Processing file: $file"
               echo "--------------------------------"
               CONTENT=$(cat "$file")  # ✅ Fixed assignment (no spaces around =)
-              python .github/scripts/chatgpt_review.py "$file" "$CONTENT"
+              OUTPUT=$(python .github/scripts/chatgpt_review.py "$file" "$CONTENT")
+              echo "$OUTPUT"
               echo "--------------------------------"
             else
               echo "File not found: $file (Skipping)"
