@@ -1,57 +1,68 @@
-import requests
 import os
 import sys
+import requests
 
-def get_diff(diff_url):
-    response = requests.get(diff_url)
-    response.raise_for_status()
-    return response.text
+GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+GITHUB_REPO = os.getenv("GITHUB_REPOSITORY")
+PR_NUMBER = os.getenv("GITHUB_EVENT_NUMBER")
 
-def generate_review(diff, openai_api_key):
-    openai_api_key = os.environ.get("OPENAI_API_KEY")
-    headers = {
-        'Authorization': f'Bearer {openai_api_key}',
-        'Content-Type': 'application/json'
-    }
+HEADERS = {
+    "Authorization": f"Bearer {GITHUB_TOKEN}",
+    "Accept": "application/vnd.github.v3+json",
+}
 
+
+def get_file_content(file_path):
+    """Reads the content of a given file."""
+    try:
+        with open(file_path, "r", encoding="utf-8") as f:
+            return f.read()
+    except Exception as e:
+        return f"Error reading {file_path}: {str(e)}"
+
+
+def get_chatgpt_suggestions(code):
+    """Sends the code to ChatGPT for review and retrieves suggestions."""
+    url = "https://api.openai.com/v1/chat/completions"
+    headers = {"Authorization": f"Bearer {OPENAI_API_KEY}", "Content-Type": "application/json"}
     data = {
-        "model": "gpt-3.5-turbo",
-        "messages": [{"role": "user", "content": f"Review the following code diff:\n\n{diff}"}]
+        "model": "gpt-4",
+        "messages": [
+            {"role": "system", "content": "You are a professional code reviewer."},
+            {"role": "user", "content": f"Review the following code and suggest improvements:\n\n{code}"}
+        ]
     }
-
-    response = requests.post('https://api.openai.com/v1/chat/completions', headers=headers, json=data)
-
+    response = requests.post(url, headers=headers, json=data)
     if response.status_code == 200:
-      return response.json()['choices'][0]['message']['content']
+        return response.json().get("choices", [{}])[0].get("message", {}).get("content", "No suggestions received.")
     else:
-      return f"Error: {response.status_code}, {response.text}"
+        return f"Error from ChatGPT API: {response.status_code}, {response.text}"
 
-def post_review(review, pull_request_number, github_token):
 
-    github_token = os.environ.get("GITHUB_TOKEN")
-
-    headers = {
-        'Authorization': f'Bearer {github_token}',
-        'Accept': 'application/vnd.github+json',
-        'Content-Type': 'application/json'
-    }
-
-    data = {
-        "body": review,
-        "event": "COMMENT"
-    }
-
-    response = requests.post(f'https://api.github.com/repos/{os.environ["GITHUB_REPOSITORY"]}/pulls/{pull_request_number}/reviews', headers=headers, json=data)
-
-    if response.status_code == 200:
-        print("Review posted successfully!")
+def post_comment_on_pr(comment):
+    """Posts a comment on the PR with ChatGPT suggestions."""
+    url = f"https://api.github.com/repos/{GITHUB_REPO}/issues/{PR_NUMBER}/comments"
+    data = {"body": comment}
+    response = requests.post(url, headers=HEADERS, json=data)
+    if response.status_code == 201:
+        print("Comment posted successfully.")
     else:
-        print(f"Error posting review: {response.status_code}, {response.text}")
+        print(f"Failed to post comment: {response.status_code}, {response.text}")
+
+
+def main():
+    if len(sys.argv) < 2:
+        print("No file specified for review.")
+        sys.exit(1)
+
+    file_path = sys.argv[1]
+    print(f"Reviewing file: {file_path}")
+    code = get_file_content(file_path)
+    suggestions = get_chatgpt_suggestions(code)
+    comment = f"### Review for `{file_path}`\n\n{suggestions}"
+    post_comment_on_pr(comment)
+
 
 if __name__ == "__main__":
-    diff_url = sys.argv[1]
-    print(f"Diff URL: {diff_url}")
-    pull_request_number = sys.argv[2]
-    diff = get_diff(diff_url)
-    review = generate_review(diff, os.environ.get("OPENAI_API_KEY"))
-    post_review(review, pull_request_number, os.environ.get("GITHUB_TOKEN"))
+    main()
