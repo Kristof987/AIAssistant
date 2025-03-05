@@ -1,87 +1,24 @@
-name: ChatGPT Code Review
+name: PR Review
 
 on:
   pull_request:
     types: [opened, synchronize, reopened]
 
-permissions:
-  contents: read
-  pull-requests: write  # ✅ Ensures we can post PR comments
-
 jobs:
   review:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Check out code
-        uses: actions/checkout@v3
-
-      - name: Get changed files
-        id: changed-files
-        uses: tj-actions/changed-files@v35
-
-      - name: Debug Changed Files
-        run: |
-          echo "Changed files:"
-          echo "${{ steps.changed-files.outputs.all_changed_files }}"
-
+      - uses: actions/checkout@v3
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
       - name: Install dependencies
-        run: pip install openai requests jq
-
-      - name: Analyze modified Python and HTML files with ChatGPT
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests
+      - name: Run review script
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: |
-          RESPONSE=""
-          for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
-            if [[ "$file" == *.py || "$file" == *.html ]]; then
-              echo "Processing file: $file"
-              CONTENT=$(cat "$file" | head -c 5000)  # Limit to first 5000 chars
-              
-              if [ -z "$CONTENT" ]; then
-                echo "File $file is empty or unreadable."
-                continue
-              fi
-              
-              echo "Sending to ChatGPT API..."
-              API_RESPONSE=$(curl -s -X POST "https://api.openai.com/v1/chat/completions" \
-              -H "Authorization: Bearer $OPENAI_API_KEY" \
-              -H "Content-Type: application/json" \
-              -d '{
-                "model": "gpt-4",
-                "messages": [
-                  {"role": "system", "content": "You are a professional code reviewer. Review the provided code and give concise improvement suggestions."},
-                  {"role": "user", "content": "Here is the code:\n\n'"$CONTENT"'"}
-                ],
-                "temperature": 0.5,
-                "max_tokens": 500
-              }')
-
-              echo "API Response Raw JSON:"
-              echo "$API_RESPONSE"  # ✅ Print full JSON response for debugging
-
-              OUTPUT=$(echo "$API_RESPONSE" | jq -r '.choices[0].message.content // "No response from ChatGPT."')
-
-              echo "ChatGPT Response for $file:"
-              echo "$OUTPUT"
-
-              RESPONSE="${RESPONSE}\n### Review for $file\n${OUTPUT}"
-            fi
-          done
-
-          if [ -z "$RESPONSE" ]; then
-            echo "No response generated. Exiting."
-            exit 1
-          fi
-
-          echo "RESPONSE<<EOF" >> $GITHUB_ENV
-          echo -e "$RESPONSE" >> $GITHUB_ENV
-          echo "EOF" >> $GITHUB_ENV
-
-      - name: Post review as PR comment
-        if: env.RESPONSE != ''
-        uses: peter-evans/create-or-update-comment@v3
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          issue-number: ${{ github.event.pull_request.number }}
-          body: "### ChatGPT Code Review Suggestions\n\n${{ env.RESPONSE }}"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python review_pr.py ${{ github.event.pull_request.diff_url }} ${{ github.event.pull_request.number }}
