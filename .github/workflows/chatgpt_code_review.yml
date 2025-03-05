@@ -54,11 +54,16 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
-          RESPONSE=$(curl -s -X POST "https://api.openai.com/v1/chat/completions" \
-          -H "Authorization: Bearer $OPENAI_API_KEY" \
-          -H "Content-Type: application/json" \
-          -d '{"model": "gpt-4", "messages": [{"role": "system", "content": "You are a professional code reviewer."}, {"role": "user", "content": "Review the following code and suggest improvements: <code content>"}]}' | jq -r '.choices[0].message.content')
-          echo "RESPONSE=$RESPONSE" >> $GITHUB_ENV
+           for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
+            if [[ -f "$file" ]]; then  # ✅ Check if file exists before reading
+            echo "Processing file: $file"
+              echo "--------------------------------"
+              python .github/scripts/chatgpt_review.py "$file"
+              echo "--------------------------------"
+            else
+              echo "File not found: $file (Skipping)"
+            fi
+          done
 
       - name: Post review as PR comment
         uses: peter-evans/create-or-update-comment@v3
