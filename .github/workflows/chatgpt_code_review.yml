@@ -60,11 +60,18 @@ jobs:
               CONTENT=$(cat "$file")  # ✅ Fixed assignment (no spaces around =)
               OUTPUT=$(python .github/scripts/chatgpt_review.py "$file" "$CONTENT")
               echo "$OUTPUT"
+              RESPONSE="${RESPONSE}\n### Review for $file\n$OUTPUT"
               echo "--------------------------------"
             else
               echo "File not found: $file (Skipping)"
             fi
           done
+          
+          {
+            echo "RESPONSE<<EOF"
+            echo -e "$RESPONSE"
+            echo "EOF"
+          } >> $GITHUB_ENV
 
       - name: Post review as PR comment
         uses: peter-evans/create-or-update-comment@v3
