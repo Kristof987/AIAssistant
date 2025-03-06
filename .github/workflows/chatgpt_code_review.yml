@@ -53,49 +53,43 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
-            for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
-            if [[ -f "$file" && ( "$file" == *.py || "$file" == *.html ) ]]; then  # ✅ Check if file exists before reading
-             echo "Processing file: $file"
-             echo "--------------------------------"
-             CONTENT=$(cat "$file")  # ✅ Fixed assignment (no spaces around =)
-             OUTPUT=$(python .github/scripts/chatgpt_review.py "$file" "$CONTENT")
-             echo "$OUTPUT"
-             REVIEW_COMMENTS+=("$OUTPUT")
-             echo "--------------------------------"
+          RESPONSE=""
+          for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
+            if [[ -f "$file" && ( "$file" == *.py || "$file" == *.html ) ]]; then
+              echo "Processing file: $file"
+              echo "--------------------------------"
+              CONTENT=$(cat "$file")
+              OUTPUT=$(python .github/scripts/chatgpt_review.py "$file" "$CONTENT")
+              echo "$OUTPUT"
+              RESPONSE="${RESPONSE}\n### Review for $file\n$OUTPUT"
+              echo "--------------------------------"
             else
-             echo "File not found: $file (Skipping)"
+              echo "File not found: $file (Skipping)"
             fi
-            done
-            
-            {
-            echo "RESPONSE<<EOF"
-            for comment in "${REVIEW_COMMENTS[@]}"; do
-             echo -e "$comment"
-            done
-            echo "EOF"
-            } >> $GITHUB_ENV
+          done
+          
+          # ✅ Store RESPONSE correctly in GitHub Environment
+          echo "RESPONSE=$RESPONSE" >> $GITHUB_ENV
 
       - name: Post inline review comments
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-            PR_NUMBER=${{ github.event.pull_request.number }}
-            REPO=${{ github.repository }}
-                
-            for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
-              if [[ -f "$file" && ( "$file" == *.py || "$file" == *.html ) ]]; then
-                REVIEW=$(python .github/scripts/chatgpt_review.py "$file")
-                echo "Posting inline comment for $file"
-                curl -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
-                  -H "Accept: application/vnd.github.v3+json" \
-                  https://api.github.com/repos/$REPO/pulls/$PR_NUMBER/comments \
-                  -d @- <<EOF
-                {
-                  "body": "$REVIEW",
-                  "commit_id": "${{ github.event.pull_request.head.sha }}",
-                  "path": "$file",
-                  "position": 1
-                }
-                EOF
-              fi
-            done
+          PR_NUMBER=${{ github.event.pull_request.number }}
+          REPO=${{ github.repository }}
+        
+          for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
+            if [[ -f "$file" && ( "$file" == *.py || "$file" == *.html ) ]]; then
+              REVIEW=$(python .github/scripts/chatgpt_review.py "$file")
+              echo "Posting inline comment for $file"
+              curl -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
+                -H "Accept: application/vnd.github.v3+json" \
+                -d "{
+                  \"body\": \"$REVIEW\",
+                  \"commit_id\": \"${{ github.event.pull_request.head.sha }}\",
+                  \"path\": \"$file\",
+                  \"position\": 1
+                }" \
+                https://api.github.com/repos/$REPO/pulls/$PR_NUMBER/comments
+            fi
+          done
