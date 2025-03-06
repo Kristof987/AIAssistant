@@ -27,7 +27,7 @@ def get_chatgpt_suggestions(code):
     url = "https://api.openai.com/v1/chat/completions"
     headers = {"Authorization": f"Bearer {OPENAI_API_KEY}", "Content-Type": "application/json"}
     data = {
-        "model": "gpt-4o mini",
+        "model": "gpt-4o-mini",
         "messages": [
             {"role": "system", "content": "You are a professional code reviewer."},
             {"role": "user", "content": f"Review the following code and suggest improvements:\n\n{code}"}
