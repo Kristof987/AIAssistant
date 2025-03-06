@@ -75,10 +75,10 @@ jobs:
             echo "EOF"
             } >> $GITHUB_ENV
 
-            - name: Post inline review comments
-              env:
-                GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-              run: |
+      - name: Post inline review comments
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
                 PR_NUMBER=${{ github.event.pull_request.number }}
                 REPO=${{ github.repository }}
                 
