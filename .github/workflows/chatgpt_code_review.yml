@@ -79,15 +79,16 @@ jobs:
         run: |
           PR_NUMBER=${{ github.event.pull_request.number }}
           REPO=${{ github.repository }}
-          
+
           declare -A FILE_REVIEWS
           source file_reviews.txt
-          
+
           for file in "${!FILE_REVIEWS[@]}"; do
             REVIEW="${FILE_REVIEWS[$file]}"
+            ESCAPED_REVIEW=$(echo "$REVIEW" | jq -Rs .)  # ✅ Escape newlines and quotes for JSON
             echo "Posting inline comment for $file"
             curl -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
               -H "Accept: application/vnd.github.v3+json" \
-              -d "{\"body\": \"$REVIEW\", \"commit_id\": \"${{ github.event.pull_request.head.sha }}\", \"path\": \"$file\", \"position\": 1}" \
+              -d "{\"body\": $ESCAPED_REVIEW, \"commit_id\": \"${{ github.event.pull_request.head.sha }}\", \"path\": \"$file\", \"position\": 1}" \
               https://api.github.com/repos/$REPO/pulls/$PR_NUMBER/comments
-          done
+            done
