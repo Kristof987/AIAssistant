@@ -48,34 +48,39 @@ jobs:
       - name: Install dependencies
         run: pip install openai jq
 
-      - name: Analyze code with ChatGPT
-        id: chatgpt_review
+      - name: Analyze and Post Inline Review Comments
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          PR_NUMBER=${{ github.event.pull_request.number }}
+          REPO=${{ github.repository }}
+            
           for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
-            if [[ -f "$file" && ( "$file" == *.py || "$file" == *.html ) ]]; then  # ✅ Check if file exists before reading
+            if [[ -f "$file" && ( "$file" == *.py || "$file" == *.html ) ]]; then
               echo "Processing file: $file"
               echo "--------------------------------"
-              CONTENT=$(cat "$file")  # ✅ Fixed assignment (no spaces around =)
-              OUTPUT=$(python .github/scripts/chatgpt_review.py "$file" "$CONTENT")
-              echo "$OUTPUT"
-              RESPONSE="${RESPONSE}\n### Review for $file\n$OUTPUT"
+            
+              CONTENT=$(cat "$file")  # ✅ Read file content
+              REVIEW=$(python .github/scripts/chatgpt_review.py "$file" "$CONTENT")  # ✅ Get review comments
+            
+              echo "ChatGPT Review for $file:"
+              echo "$REVIEW"
+            
+              echo "Posting inline comment for $file"
+              curl -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
+                -H "Accept: application/vnd.github.v3+json" \
+                https://api.github.com/repos/$REPO/pulls/$PR_NUMBER/comments \
+                -d @- <<EOF
+              {
+                "body": "$REVIEW",
+                "commit_id": "${{ github.event.pull_request.head.sha }}",
+                "path": "$file",
+                "position": 1
+              }
+              EOF
               echo "--------------------------------"
             else
               echo "File not found: $file (Skipping)"
             fi
           done
-          
-          {
-            echo "RESPONSE<<EOF"
-            echo -e "$RESPONSE"
-            echo "EOF"
-          } >> $GITHUB_ENV
-
-      - name: Post review as PR comment
-        uses: peter-evans/create-or-update-comment@v3
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          issue-number: ${{ github.event.pull_request.number }}
-          body: "### ChatGPT Code Review Suggestions\n\n${{ env.RESPONSE }}"
