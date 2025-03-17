@@ -19,5 +19,5 @@ from django.urls import path, include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('todo.urls')),  # A 'todo' app URL-jeinek hozzáadása
+    path('', include('todo.urls')),
 ]

@@ -1,24 +1,23 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import Task
+from .models import Todo
 
-def task_list(request):
-    tasks = Task.objects.all()
-    return render(request, 'todo/task_list.html', {'tasks': tasks})
-
-def add_task(request):
+def todo_list(request):
+    todos = Todo.objects.order_by('-created_at')
     if request.method == 'POST':
-        title = request.POST.get('title')
-        Task.objects.create(title=title)
-        return redirect('task_list')
-    return render(request, 'todo/add_task.html')
+        new_todo = request.POST.get('title')
+        if new_todo:
+            Todo.objects.create(title=new_todo)
+        return redirect('todo_list')
+    return render(request, 'todo/todo_list.html', {'todos': todos})
 
-def complete_task(request, task_id):
-    task = get_object_or_404(Task, id=task_id)
-    task.completed = True
-    task.save()
-    return redirect('task_list')
+def delete_todo(request, todo_id):
+    todo = get_object_or_404(Todo, id=todo_id)
+    todo.delete()
+    return redirect('todo_list')
 
-def delete_task(request, task_id):
-    task = get_object_or_404(Task, id=task_id)
-    task.delete()
-    return redirect('task_list')
+def complete_todo(request, todo_id):
+    todo = get_object_or_404(Todo, id=todo_id)
+    todo.completed = True
+    todo.save()
+    return redirect('todo_list')
+

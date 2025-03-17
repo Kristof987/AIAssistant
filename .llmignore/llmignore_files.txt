@@ -1,0 +1,6 @@
+todo_project/todo/migrations/*
+todo_project/todo/apps.py
+todo_project/todo_project/*
+manage.py
+.llmignore/*
+.gitignore
