@@ -13,7 +13,7 @@ import os
 #TODO: Complete all rules for ignoring files
 #TODO: Rule 5
 #TODO: Check every line occurs only once
-root_dir = os.path.dirname(os.getcwd())
+root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 #main function: iterate through files:
 def list_ignore_files(ignore_file):
@@ -49,7 +49,7 @@ def merge_lists(llm_list, git_list):
      return llm_list + git_list
 
 def main():
-     llm_ignore_list = list_ignore_files(root_dir)
+     llm_ignore_list = list_ignore_files(root_dir + consts.LLMIGNORE_TXT_FILE)
      gitignore_list = list_ignore_files(root_dir + consts.GITIGNORE_FILE)
 
      merged_list = merge_lists(llm_ignore_list, gitignore_list)
