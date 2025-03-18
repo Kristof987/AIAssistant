@@ -51,7 +51,7 @@ jobs:
       - name: Run Python Script and Capture Output
         id: get_excluded_files
         run: |
-          result=$(python .llmignore/llmignore_files.py)
+          result=$(python -u .llmignore/llmignore_files.py)
           echo "::set-output name=excluded_files::$result"
 
       - name: Analyze code with ChatGPT
