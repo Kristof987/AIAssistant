@@ -49,7 +49,7 @@ def merge_lists(llm_list, git_list):
      return llm_list + git_list
 
 def main():
-     llm_ignore_list = list_ignore_files(root_dir + consts.LLMIGNORE_TXT_FILE)
+     llm_ignore_list = list_ignore_files(root_dir)
      gitignore_list = list_ignore_files(root_dir + consts.GITIGNORE_FILE)
 
      merged_list = merge_lists(llm_ignore_list, gitignore_list)
