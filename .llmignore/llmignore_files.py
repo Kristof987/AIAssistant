@@ -18,7 +18,8 @@ root_dir = os.path.dirname(os.getcwd())
 #main function: iterate through files:
 def list_ignore_files(ignore_file):
      files_to_ignore = []
-     #print(ignore_file)
+     print("Root dir:" + root_dir)
+     print("Ignore file:" + ignore_file)
      with open(ignore_file, "r") as llmignore_file:
           for file in llmignore_file:
                if file and not file.startswith("#"):
