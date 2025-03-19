@@ -48,7 +48,7 @@ def post_comment_on_pr(comment):
     data = {"body": comment}
     response = requests.post(url, headers=HEADERS, json=data)
     if response.status_code == 201:
-        print("Comment posted successfully.")
+        print("Comment posted successfully!")
     else:
         print(f"Failed to post comment: {response.status_code}, {response.text}")
 
