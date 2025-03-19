@@ -60,9 +60,9 @@ def main():
           #if not os.path.isfile(file_path):
                #print("Not a file: " + file_path)
 
-     print("\n".join(filtered_list))
+     print(json.dumps(filtered_list))
      return json.dumps(filtered_list)
 
 if __name__ == "__main__":
     result = main()
-    print(f"::set-output name=script_result::{result}")
+    #print(f"::set-output name=script_result::{result}")
