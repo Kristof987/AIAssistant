@@ -63,7 +63,7 @@ jobs:
           declare -A FILE_REVIEWS
           excluded_files='${{ steps.get_excluded_files.outputs.excluded_files }}'
           echo "Excluded files: $excluded_files"
-          for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
+          for file in ${{ steps.get_excluded_files.outputs.excluded_files }}; do
             if [[ -f "$file" && (! "$excluded_files" =~ "$file") ]]; then  # ✅ Check if file exists before reading
               echo "Processing file: $file"
               echo "--------------------------------"
