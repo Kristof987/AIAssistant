@@ -50,11 +50,11 @@ def merge_lists(llm_list, git_list):
 
 def main():
      llm_ignore_list = list_ignore_files(root_dir + consts.LLMIGNORE_TXT_FILE)
-     gitignore_list = list_ignore_files(root_dir + consts.GITIGNORE_FILE)
+     #gitignore_list = list_ignore_files(root_dir + consts.GITIGNORE_FILE)
 
-     merged_list = merge_lists(llm_ignore_list, gitignore_list)
+     #merged_list = merge_lists(llm_ignore_list, gitignore_list)
 
-     filtered_list = [item for item in merged_list if "/.git\\" not in item and not item.endswith("\AIAssistant/") and not item.endswith("\\AIAssistant\\.env")]
+     filtered_list = [item for item in llm_ignore_list if "/.git\\" not in item and not item.endswith("\AIAssistant/") and not item.endswith("\\AIAssistant\\.env")]
 
      #for file_path in filtered_list:
           #if not os.path.isfile(file_path):
