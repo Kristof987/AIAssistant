@@ -79,7 +79,7 @@ jobs:
             fi
           done
           
-          echo "RESPONSE=$RESPONSE" >> $GITHUB_ENV
+          echo "RESPONSE="$RESPONSE"" >> $GITHUB_ENV
           declare -p FILE_REVIEWS > file_reviews.txt
 
       - name: Post inline review comments
