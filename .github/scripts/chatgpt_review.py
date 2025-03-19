@@ -29,8 +29,9 @@ def get_chatgpt_suggestions(code):
     data = {
         "model": "gpt-4o-mini",
         "messages": [
-            {"role": "system", "content": "You are a professional code reviewer."},
-            {"role": "user", "content": f"Review the following code and suggest improvements:\n\n{code}"}
+            {"role": "system", "content": "You are a professional github code reviewer."},
+            {"role": "user", "content": f"Review the following code and suggest improvements regarding doc comments:\n\n{code}\n\n"
+                                        f"It is important to only review that the code contains the necessary doc comments, and if not, write doc comments!"},
         ]
     }
     response = requests.post(url, headers=headers, json=data)
