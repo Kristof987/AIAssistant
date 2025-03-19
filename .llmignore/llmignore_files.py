@@ -18,8 +18,8 @@ root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 #main function: iterate through files:
 def list_ignore_files(ignore_file):
      files_to_ignore = []
-     print("Root dir:" + root_dir)
-     print("Ignore file:" + ignore_file)
+     #print("Root dir:" + root_dir)
+     #print("Ignore file:" + ignore_file)
      with open(ignore_file, "r") as llmignore_file:
           for file in llmignore_file:
                if file and not file.startswith("#"):
@@ -56,9 +56,9 @@ def main():
 
      filtered_list = [item for item in merged_list if "/.git\\" not in item and not item.endswith("\AIAssistant/") and not item.endswith("\\AIAssistant\\.env")]
 
-     for file_path in filtered_list:
-          if not os.path.isfile(file_path):
-               print("Not a file: " + file_path)
+     #for file_path in filtered_list:
+          #if not os.path.isfile(file_path):
+               #print("Not a file: " + file_path)
 
      print("\n".join(filtered_list))
      return json.dumps(filtered_list)
