@@ -60,7 +60,7 @@ def main():
           #if not os.path.isfile(file_path):
                #print("Not a file: " + file_path)
 
-     print(json.dumps(filtered_list))
+     print(' '.join(filtered_list))
      return json.dumps(filtered_list)
 
 if __name__ == "__main__":
