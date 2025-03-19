@@ -24,7 +24,7 @@ def list_ignore_files(ignore_file):
           for file in llmignore_file:
                if file and not file.startswith("#"):
                     if file.strip().endswith("\\") or file.strip().endswith("/"):
-                         actual_file_name = root_dir + "\\"
+                         actual_file_name = root_dir + "/"
                          #print("Case 1: " + actual_file_name)
                          for root, dirs, files in os.walk(actual_file_name):
                               for actual_sub_file in files:
@@ -41,7 +41,7 @@ def list_ignore_files(ignore_file):
                                         #print(full_path)
                                         files_to_ignore.append(full_path)
                     else:
-                         files_to_ignore.append(root_dir + "\\" + file.strip())
+                         files_to_ignore.append(root_dir + "/" + file.strip())
      #print(files_to_ignore)
      return files_to_ignore
 
@@ -54,7 +54,7 @@ def main():
 
      merged_list = merge_lists(llm_ignore_list, gitignore_list)
 
-     filtered_list = [item for item in merged_list if "\\.git\\" not in item and not item.endswith("\\AIAssistant\\") and not item.endswith("\\AIAssistant\\.env")]
+     filtered_list = [item for item in merged_list if "/.git\\" not in item and not item.endswith("\AIAssistant/") and not item.endswith("\\AIAssistant\\.env")]
 
      for file_path in filtered_list:
           if not os.path.isfile(file_path):
