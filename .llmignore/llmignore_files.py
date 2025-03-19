@@ -28,20 +28,20 @@ def list_ignore_files(ignore_file):
                          #print("Case 1: " + actual_file_name)
                          for root, dirs, files in os.walk(actual_file_name):
                               for actual_sub_file in files:
-                                   full_path = os.path.join(root, actual_sub_file)
+                                   #full_path = os.path.join(root, actual_sub_file)
                                    #print("Case 1b: " + full_path)
-                                   files_to_ignore.append(full_path)
+                                   files_to_ignore.append(actual_sub_file)
                     elif file.strip().startswith("*."):
                          parsed_file_name = file.strip()[2:]
                          #print("Parsed name:" + parsed_file_name)
                          for root, dirs, files in os.walk(root_dir):
                               for actual_sub_file in files:
                                    if actual_sub_file.endswith(parsed_file_name):
-                                        full_path = os.path.join(root, actual_sub_file)
+                                        #full_path = os.path.join(root, actual_sub_file)
                                         #print(full_path)
-                                        files_to_ignore.append(full_path)
+                                        files_to_ignore.append(actual_sub_file)
                     else:
-                         files_to_ignore.append(root_dir + "/" + file.strip())
+                         files_to_ignore.append(file.strip())
      #print(files_to_ignore)
      return files_to_ignore
 
