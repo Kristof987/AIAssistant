@@ -59,6 +59,7 @@ jobs:
         id: chatgpt_review
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        shell: bash
         run: |
           RESPONSE=""
           declare -A FILE_REVIEWS
