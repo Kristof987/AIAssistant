@@ -65,7 +65,7 @@ jobs:
           declare -A FILE_REVIEWS
           echo "Excluded files: ${{ steps.get_excluded_files.outputs.excluded_files }}"
           for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
-            if [[ -f "$file" && ! "$excluded_files" =~ "$file" ]]; then  # ✅ Check if file exists before reading
+            if [[ -f "$file" && ! ${{ steps.get_excluded_files.outputs.excluded_files }} =~ "$file" ]]; then  # ✅ Check if file exists before reading
               echo "Processing file: $file"
               echo "--------------------------------"
               CONTENT=$(cat "$file")  # ✅ Fixed assignment (no spaces around =)
