@@ -65,14 +65,21 @@ jobs:
             local file_to_check="$1"
             local excluded_files="${{ steps.get_excluded_files.outputs.excluded_files }}"
           
-            for excluded in "${excluded_files[@]}"; do
+            echo "🔍 Checking if '$file_to_check' is in the excluded list..."
+            echo "📂 Excluded files list: $excluded_files"
+          
+            for excluded in ${excluded_files}; do  # No array syntax here, just space-separated values
+              echo "🔄 Comparing '$file_to_check' with '$excluded'..."
               if [[ "$file_to_check" == "$excluded" ]]; then
+                echo "❌ File '$file_to_check' is EXCLUDED!"
                 return 0  # File is in the list (true)
               fi
             done
           
+            echo "✅ File '$file_to_check' is NOT excluded."
             return 1  # File is not in the list (false)
           }
+          
           RESPONSE=""
           declare -A FILE_REVIEWS
           echo "Excluded files: ${{ steps.get_excluded_files.outputs.excluded_files }}"
