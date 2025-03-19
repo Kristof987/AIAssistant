@@ -52,6 +52,7 @@ jobs:
         id: get_excluded_files
         run: |
           result=$(python -u .llmignore/llmignore_files.py)
+          echo "asdf"
           echo "::set-output name=excluded_files::$result"
 
       - name: Analyze code with ChatGPT
