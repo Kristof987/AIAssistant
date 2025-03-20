@@ -88,7 +88,8 @@ jobs:
              if is_excluded_file "$file"; then
                 echo "Skipping excluded file: $file"
              else
-                for agent in $AGENTS_ARRAY; do
+                AGENTS=($AGENTS_ARRAY)
+                for agent in "${AGENTS[@]}"; do
                   echo "Processing file: $file"
                   echo "--------------------------------"
                   CONTENT=$(cat "$file")
