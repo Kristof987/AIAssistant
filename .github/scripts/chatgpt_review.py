@@ -1,6 +1,9 @@
 import os
 import sys
 import requests
+from langchain.chat_models import ChatOpenAI
+from langchain.memory import ConversationBufferMemory
+from langchain.chains import ConversationChain
 
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
@@ -22,26 +25,43 @@ def get_file_content(file_path):
         return f"Error reading {file_path}: {str(e)}"
 
 
-def get_chatgpt_suggestions(code):
+def get_chatgpt_suggestions(code, agent_type):
     """Sends the code to ChatGPT for review and retrieves suggestions."""
-    url = "https://api.openai.com/v1/chat/completions"
-    headers = {"Authorization": f"Bearer {OPENAI_API_KEY}", "Content-Type": "application/json"}
-    data = {
-        "model": "gpt-4o-mini",
-        "messages": [
-            {"role": "system", "content": "You are a professional github code reviewer."},
-            {"role": "user", "content": f"Review the following code and suggest improvements regarding doc comments:\n\n{code}\n\n"
-                                        f"It is important to only review that the code contains the necessary doc comments, and if not, write doc comments!"},
-        ]
-    }
-    response = requests.post(url, headers=headers, json=data)
-    print("RESPONSE")
-    print(response)
-    if response.status_code == 200:
-        return response.json().get("choices", [{}])[0].get("message", {}).get("content", "No suggestions received.")
-    else:
-        return f"Error from ChatGPT API: {response.status_code}, {response.text}"
+    # url = "https://api.openai.com/v1/chat/completions"
+    # headers = {"Authorization": f"Bearer {OPENAI_API_KEY}", "Content-Type": "application/json"}
+    # data = {
+    #     "model": "gpt-4o-mini",
+    #     "messages": [
+    #         {"role": "system", "content": "You are a professional github code reviewer."},
+    #         {"role": "user", "content": f"Review the following code and suggest improvements regarding doc comments:\n\n{code}\n\n"
+    #                                     f"It is important to only review that the code contains the necessary doc comments, and if not, write doc comments!"},
+    #     ]
+    # }
+    # response = requests.post(url, headers=headers, json=data)
+    # print("RESPONSE")
+    # print(response)
+    # if response.status_code == 200:
+    #     return response.json().get("choices", [{}])[0].get("message", {}).get("content", "No suggestions received.")
+    # else:
+    #     return f"Error from ChatGPT API: {response.status_code}, {response.text}"
 
+    llm = ChatOpenAI(model_name="gpt-4o-mini", api_key={OPENAI_API_KEY})
+    memory = ConversationBufferMemory()
+
+    conversation = ConversationChain(
+        llm=llm,
+        memory=memory
+    )
+
+    match agent_type:
+        case "DOC_COMMENT":
+            return conversation.run(f"Review the following code and suggest improvements regarding doc comments:\n\n{code}\n\n "
+                                 f"It is important to only review that the code contains the necessary doc comments, and if not, write doc comments!"
+                                 f"If it contains enough comments, and the existing comments are correct, please write 'No suggestions needed'.")
+        case "REFACTOR":
+            return conversation.run(f"Review the following code and suggest improvements regarding refactoring:\n\n{code}\n\n "
+                                    f"It is important to only review the code regarding refactoring!"
+                                    f"If the code is already well refactored, please write 'No suggestions needed'.")
 
 def post_comment_on_pr(comment):
     """Posts a comment on the PR with ChatGPT suggestions."""
@@ -61,9 +81,10 @@ def main():
 
     file_path = sys.argv[1]
     code = sys.argv[2]
+    agent_type = sys.argv[3]
     print(f"Reviewing file: {file_path}")
     #code = get_file_content(file_path)
-    suggestions = get_chatgpt_suggestions(code)
+    suggestions = get_chatgpt_suggestions(code, agent_type)
     comment = f"### Review for `{file_path}`\n\n{suggestions}"
     print(comment)
 
