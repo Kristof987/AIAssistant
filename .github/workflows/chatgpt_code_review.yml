@@ -21,7 +21,7 @@ jobs:
         if: github.event.action == 'synchronize'
         uses: actions/checkout@v3
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Get changed files
         if: github.event.action == 'opened'
