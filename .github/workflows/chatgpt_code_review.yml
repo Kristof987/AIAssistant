@@ -38,7 +38,7 @@ jobs:
         run: |
           if [[ "${{ github.event.action }}" == "opened" ]]; then
             echo "PR opened. Analyzing all files..."
-            echo "test message"
+            echo "test message2"
             echo "CHANGED_FILES=${{ steps.changed-files.outputs.all_modified_files }}" >> $GITHUB_ENV
           fi
 
