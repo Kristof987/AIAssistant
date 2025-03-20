@@ -27,6 +27,7 @@ jobs:
       - name: Get Latest Two Commit Hashes
         run: |
           # Get the latest two commit hashes
+          #Test message1
           LATEST_COMMIT=$(git log --pretty=format:"%H" -n 1)
           PREVIOUS_COMMIT=$(git log --pretty=format:"%H" -n 2 | tail -n1)
           
