@@ -23,6 +23,13 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Ensure full commit history is available
+        if: github.event.action == 'synchronize'
+        run: |
+          echo "Fetching full commit history..."
+          git fetch --prune --unshallow
+          git log --oneline -2
+
       - name: Get changed files
         if: github.event.action == 'opened'
         id: changed-files
@@ -32,8 +39,18 @@ jobs:
         if: github.event.action == 'synchronize'
         run: |
           echo "New commit added to PR. Analyzing only the last commit...."
+          git log --oneline -2
+
+          # Run git diff and handle empty result case
           CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD | tr '\n' ' ')
-          echo "CHANGED_FILES=$CHANGED_FILES" >> $GITHUB_ENV
+          
+          if [[ -z "$CHANGED_FILES" ]]; then
+            echo "No files changed in the last commit."
+            echo "CHANGED_FILES=" >> $GITHUB_ENV
+          else
+            echo "Changed files: $CHANGED_FILES"
+            echo "CHANGED_FILES=$CHANGED_FILES" >> $GITHUB_ENV
+          fi
           
       - name: Set unified CHANGED_FILES variable
         run: |
