@@ -71,17 +71,19 @@ def get_chatgpt_suggestions(code, agent_type):
         llm=llm,
         memory=memory
     )
-
+    response = ""
     match agent_type:
         case "DOC_COMMENT":
-            return conversation.run(f"Review the following code and suggest improvements regarding doc comments:\n\n{code}\n\n "
+            response = conversation.run(f"Review the following code and suggest improvements regarding doc comments:\n\n{code}\n\n "
                                  f"It is important to only review that the code contains the necessary doc comments, and if not, write doc comments!"
                                  f"If it contains enough comments, and the existing comments are correct, please write 'No suggestions needed'.")
         case "REFACTOR":
-            return conversation.run(f"Review the following code and suggest improvements regarding refactoring:\n\n{code}\n\n "
+            response = conversation.run(f"Review the following code and suggest improvements regarding refactoring:\n\n{code}\n\n "
                                     f"It is important to only review the code regarding refactoring!"
                                     f"If the code is already well refactored, please write 'No suggestions needed'.")
     save_memory(memory)
+
+    return response
 def post_comment_on_pr(comment):
     """Posts a comment on the PR with ChatGPT suggestions."""
     url = f"https://api.github.com/repos/{GITHUB_REPO}/issues/{PR_NUMBER}/comments"
