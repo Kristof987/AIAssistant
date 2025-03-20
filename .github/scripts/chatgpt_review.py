@@ -83,7 +83,7 @@ def get_chatgpt_suggestions(code, agent_type):
                                     f"If the code is already well refactored, please write 'No suggestions needed'.")
     save_memory(memory)
     memory_2 = load_memory()
-    print(f"Memory: {memory2}")
+    print(f"Memory: {memory_2}")
     return response
 def post_comment_on_pr(comment):
     """Posts a comment on the PR with ChatGPT suggestions."""
