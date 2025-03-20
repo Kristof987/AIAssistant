@@ -23,11 +23,18 @@ jobs:
         with:
           fetch-depth: 2
 
-      - name: Ensure full commit history is available
-        if: github.event.action == 'synchronize'
+      - name: Get Latest Two Commit Hashes
         run: |
-          echo "Fetching full commit history..."
-          git diff --name-only HEAD^ HEAD
+          # Get the latest two commit hashes
+          LATEST_COMMIT=$(git rev-parse HEAD)
+          PREVIOUS_COMMIT=$(git rev-parse HEAD~1)
+          
+          echo "Latest Commit: $LATEST_COMMIT"
+          echo "Previous Commit: $PREVIOUS_COMMIT"
+          
+          # Save them as environment variables for later use
+          echo "LATEST_COMMIT=$LATEST_COMMIT" >> $GITHUB_ENV
+          echo "PREVIOUS_COMMIT=$PREVIOUS_COMMIT" >> $GITHUB_ENV
 
       - name: Get changed files
         if: github.event.action == 'opened'
@@ -41,7 +48,7 @@ jobs:
           git log --oneline -2
 
           # Run git diff and handle empty result case
-          CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD | tr '\n' ' ')
+          CHANGED_FILES=$(git diff --name-only $PREVIOUS_COMMIT $LATEST_COMMIT)
           
           if [[ -z "$CHANGED_FILES" ]]; then
             echo "No files changed in the last commit."
