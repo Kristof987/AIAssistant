@@ -84,13 +84,18 @@ jobs:
           RESPONSE=""
           declare -A FILE_REVIEWS
           echo "Excluded files: ${{ steps.get_excluded_files.outputs.excluded_files }}"
+          IFS=' ' read -ra AGENTS <<< "$AGENTS_ARRAY"
+          echo "AGENTS array elements:"
+          for agent in "${AGENTS[@]}"; do
+            echo "- $agent"
+          done
             for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
              if is_excluded_file "$file"; then
                 echo "Skipping excluded file: $file"
              else
                 AGENTS=($AGENTS_ARRAY)
                 for agent in "${AGENTS[@]}"; do
-                  echo "Processing file: $file"
+                  echo "Processing file: $file with agent: $agent"
                   echo "--------------------------------"
                   CONTENT=$(cat "$file")
                   OUTPUT=$(python .github/scripts/chatgpt_review.py "$file" "$CONTENT" "$agent")
