@@ -30,8 +30,8 @@ def load_memory():
     if os.path.exists(MEMORY_FILE):
         with open(MEMORY_FILE, "r") as f:
             data = json.load(f)
-            return ConversationBufferMemory(memory_variables={"history": data})
-    return ConversationBufferMemory()
+            return ConversationBufferMemory(return_messages=True, chat_memory=data)  # ✅ Preserve history
+    return ConversationBufferMemory(return_messages=True)
 
 # ✅ Save memory to file before exiting
 def save_memory(memory):
@@ -80,7 +80,9 @@ def get_chatgpt_suggestions(code, agent_type):
         case "REFACTOR":
             response = conversation.run(f"Review the following code and suggest improvements regarding refactoring:\n\n{code}\n\n "
                                     f"It is important to only review the code regarding refactoring!"
+    
                                     f"If the code is already well refactored, please write 'No suggestions needed'.")
+    print(f"actual memory: {memory}")
     save_memory(memory)
 
     return response
