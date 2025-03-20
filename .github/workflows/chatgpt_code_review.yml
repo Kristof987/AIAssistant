@@ -45,7 +45,7 @@ jobs:
         if: github.event.action == 'synchronize'
         run: |
           echo "New commit added to PR. Analyzing only the last commit...."
-          git log --oneline -2
+          git log --oneline -5
 
           # Run git diff and handle empty result case
           CHANGED_FILES=$(git diff --name-only $PREVIOUS_COMMIT $LATEST_COMMIT | tr '\n' ' ')
