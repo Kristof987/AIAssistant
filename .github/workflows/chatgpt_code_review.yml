@@ -48,6 +48,19 @@ jobs:
       - name: Install dependencies
         run: pip install openai jq
 
+      - name: Set Agents Array
+        run: echo "AGENTS_ARRAY=DOC_COMMENT REFACTOR" >> $GITHUB_ENV
+
+      - name: Debug Agents Array
+        run: |
+          source $GITHUB_ENV  # Ensure the variable is available
+          echo "AGENTS_ARRAY value: '$AGENTS_ARRAY'"
+          IFS=' ' read -ra AGENTS <<< "$AGENTS_ARRAY"
+          echo "AGENTS array elements:"
+          for agent in "${AGENTS[@]}"; do
+            echo "- $agent"
+        shell: bash
+
       - name: Run Python Script and Capture Output
         id: get_excluded_files
         run: |
@@ -80,7 +93,8 @@ jobs:
             return 1  # File is not in the list (false)
           }
           
-          echo "AGENTS_ARRAY='DOC_COMMENT REFACTOR'" >> $GITHUB_ENV
+          export AGENTS_ARRAY="DOC_COMMENT REFACTOR"
+          echo "AGENTS_ARRAY: '$AGENTS_ARRAY'"
           RESPONSE=""
           declare -A FILE_REVIEWS
           echo "Excluded files: ${{ steps.get_excluded_files.outputs.excluded_files }}"
