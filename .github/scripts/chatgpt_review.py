@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 import requests
@@ -15,6 +16,7 @@ HEADERS = {
     "Accept": "application/vnd.github.v3+json",
 }
 
+MEMORY_FILE = ".github/memory.json"
 
 def get_file_content(file_path):
     """Reads the content of a given file."""
@@ -24,6 +26,17 @@ def get_file_content(file_path):
     except Exception as e:
         return f"Error reading {file_path}: {str(e)}"
 
+def load_memory():
+    if os.path.exists(MEMORY_FILE):
+        with open(MEMORY_FILE, "r") as f:
+            data = json.load(f)
+            return ConversationBufferMemory(memory_variables={"history": data})
+    return ConversationBufferMemory()
+
+# ✅ Save memory to file before exiting
+def save_memory(memory):
+    with open(MEMORY_FILE, "w") as f:
+        json.dump(memory.load_memory_variables({})["history"], f, indent=2)
 
 def get_chatgpt_suggestions(code, agent_type):
     """Sends the code to ChatGPT for review and retrieves suggestions."""
@@ -45,8 +58,14 @@ def get_chatgpt_suggestions(code, agent_type):
     # else:
     #     return f"Error from ChatGPT API: {response.status_code}, {response.text}"
 
+    memory = load_memory()
     llm = ChatOpenAI(model_name="gpt-4o-mini", api_key=OPENAI_API_KEY)
-    memory = ConversationBufferMemory()
+
+    memory_content = memory.load_memory_variables({})
+    if memory_content and memory_content.get("history"):
+        print("🔍 Loaded Memory:", memory_content["history"])
+    else:
+        print("⚠️ Memory is empty or not loaded.")
 
     conversation = ConversationChain(
         llm=llm,
@@ -62,7 +81,7 @@ def get_chatgpt_suggestions(code, agent_type):
             return conversation.run(f"Review the following code and suggest improvements regarding refactoring:\n\n{code}\n\n "
                                     f"It is important to only review the code regarding refactoring!"
                                     f"If the code is already well refactored, please write 'No suggestions needed'.")
-
+    save_memory(memory)
 def post_comment_on_pr(comment):
     """Posts a comment on the PR with ChatGPT suggestions."""
     url = f"https://api.github.com/repos/{GITHUB_REPO}/issues/{PR_NUMBER}/comments"

@@ -134,8 +134,8 @@ jobs:
           source file_reviews_refactor.txt
           source file_reviews_doc_comment.txt
 
-          for file in "${!FILE_REVIEWS_REFACTOR[@]}"; do
-            REVIEW="${FILE_REVIEWS_REFACTOR[$file]}"
+          for file in "${!FILE_REVIEWS_DOC_COMMENT[@]}"; do
+            REVIEW="${FILE_REVIEWS_DOC_COMMENT[$file]}"
             ESCAPED_REVIEW=$(echo "$REVIEW" | jq -Rs .)  # ✅ Escape newlines and quotes for JSON
             echo "Posting inline comment for $file"
             curl -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
@@ -144,8 +144,8 @@ jobs:
               https://api.github.com/repos/$REPO/pulls/$PR_NUMBER/comments
           done
           
-          for file in "${!FILE_REVIEWS_DOC_COMMENT[@]}"; do
-            REVIEW="${FILE_REVIEWS_DOC_COMMENT[$file]}"
+          for file in "${!FILE_REVIEWS_REFACTOR[@]}"; do
+            REVIEW="${FILE_REVIEWS_REFACTOR[$file]}"
             ESCAPED_REVIEW=$(echo "$REVIEW" | jq -Rs .)  # ✅ Escape newlines and quotes for JSON
             echo "Posting inline comment for $file"
              curl -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
