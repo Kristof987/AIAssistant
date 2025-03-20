@@ -20,6 +20,8 @@ jobs:
       - name: Checkout repository (for new commits)
         if: github.event.action == 'synchronize'
         uses: actions/checkout@v3
+        with:
+          fetch-depth: 4
 
       - name: Get Latest Two Commit Hashes
         run: |
