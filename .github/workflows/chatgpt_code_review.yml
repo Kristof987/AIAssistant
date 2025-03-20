@@ -27,8 +27,7 @@ jobs:
         if: github.event.action == 'synchronize'
         run: |
           echo "Fetching full commit history..."
-          git fetch --prune --unshallow
-          git log --oneline -2
+          git log --oneline -3
 
       - name: Get changed files
         if: github.event.action == 'opened'
