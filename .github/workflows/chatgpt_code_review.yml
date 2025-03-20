@@ -80,7 +80,7 @@ jobs:
             return 1  # File is not in the list (false)
           }
           
-          agents_array=[DOC_COMMENT, REFACTOR]
+          agents_array=["DOC_COMMENT", "REFACTOR"]
           RESPONSE=""
           declare -A FILE_REVIEWS
           echo "Excluded files: ${{ steps.get_excluded_files.outputs.excluded_files }}"
