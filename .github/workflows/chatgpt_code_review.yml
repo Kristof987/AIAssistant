@@ -24,6 +24,7 @@ jobs:
           fetch-depth: 2
 
       - name: Get changed files
+        if: github.event.action == 'opened'
         id: changed-files
         uses: tj-actions/changed-files@v35
 
