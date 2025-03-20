@@ -20,6 +20,20 @@ jobs:
         id: changed-files
         uses: tj-actions/changed-files@v35
 
+      - name: Get changed files (for new commits)
+        if: github.event.action == 'synchronize'
+        run: |
+          echo "New commit added to PR. Analyzing only the last commit..."
+          CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD | tr '\n' ' ')
+          echo "CHANGED_FILES=$CHANGED_FILES" >> $GITHUB_ENV
+          
+      - name: Set unified CHANGED_FILES variable
+        run: |
+          if [[ "${{ github.event.action }}" == "opened" ]]; then
+            echo "PR opened. Analyzing all files..."
+            echo "CHANGED_FILES=${{ steps.changed-files.outputs.all_modified_files }}" >> $GITHUB_ENV
+          fi
+
       - name: Debug PR Number
         run: |
           echo "GITHUB_REF: $GITHUB_REF"
@@ -27,14 +41,13 @@ jobs:
           echo "Repository: ${{ github.repository }}"
           echo "Actor: ${{ github.actor }}"
 
-      - name: Debug Modified Files
+      - name: Print changed files
         run: |
-          echo "Changed files:"
-          echo "${{ steps.changed-files.outputs.all_changed_files }}"
+          echo "Final changed files list: $CHANGED_FILES"
 
       - name: Print modified files' content
         run: |
-          for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
+          for file in ${{ env.CHANGED_FILES }}; do
             if [[ -f "$file" ]]; then  # ✅ Check if file exists before reading
               echo "Processing file: $file"
               echo "--------------------------------"
@@ -94,7 +107,7 @@ jobs:
           for agent in "${AGENTS[@]}"; do
             echo "- $agent"
           done
-            for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
+            for file in ${{ env.CHANGED_FILES }}; do
              if is_excluded_file "$file"; then
                 echo "Skipping excluded file: $file"
              else

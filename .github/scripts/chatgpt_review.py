@@ -81,14 +81,11 @@ def get_chatgpt_suggestions(code, agent_type):
             response = conversation.run(f"Review the following code and suggest improvements regarding refactoring:\n\n{code}\n\n "
                                     f"It is important to only review the code regarding refactoring!"
                                     f"If the code is already well refactored, please write 'No suggestions needed'.")
-    print("Memory1: ")
-    print(memory)
-    print (memory.load_memory_variables({}))
+
     save_memory(memory)
-    print("Memory2: ")
-    print(memory)
-    print(memory.load_memory_variables({}))
+
     return response
+
 def post_comment_on_pr(comment):
     """Posts a comment on the PR with ChatGPT suggestions."""
     url = f"https://api.github.com/repos/{GITHUB_REPO}/issues/{PR_NUMBER}/comments"
