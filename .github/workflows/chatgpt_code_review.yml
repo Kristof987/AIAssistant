@@ -46,7 +46,9 @@ jobs:
           done
 
       - name: Install dependencies
-        run: pip install openai jq
+        run: | 
+          pip install openai jq
+          pip install langchain openai
 
       - name: Run Python Script and Capture Output
         id: get_excluded_files
