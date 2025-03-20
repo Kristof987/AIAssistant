@@ -80,7 +80,7 @@ jobs:
             return 1  # File is not in the list (false)
           }
           
-          echo "AGENTS_ARRAY='DOC_COMMENT REFACTOR'"
+          echo "AGENTS_ARRAY='DOC_COMMENT REFACTOR'" >> $GITHUB_ENV
           RESPONSE=""
           declare -A FILE_REVIEWS
           echo "Excluded files: ${{ steps.get_excluded_files.outputs.excluded_files }}"
