@@ -31,7 +31,7 @@ jobs:
       - name: Get changed files (for new commits)
         if: github.event.action == 'synchronize'
         run: |
-          echo "New commit added to PR. Analyzing only the last commit..."
+          echo "New commit added to PR. Analyzing only the last commit...."
           CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD | tr '\n' ' ')
           echo "CHANGED_FILES=$CHANGED_FILES" >> $GITHUB_ENV
           
