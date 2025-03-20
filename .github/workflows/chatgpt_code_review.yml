@@ -21,13 +21,13 @@ jobs:
         if: github.event.action == 'synchronize'
         uses: actions/checkout@v3
         with:
-          fetch-depth: 4
+          fetch-depth: 0
 
       - name: Get Latest Two Commit Hashes
         run: |
           # Get the latest two commit hashes
-          LATEST_COMMIT=$(git rev-parse HEAD~2)
-          PREVIOUS_COMMIT=$(git rev-parse HEAD~3)
+          LATEST_COMMIT=$(git log --pretty=format:"%H" -n 1)
+          PREVIOUS_COMMIT=$(git log --pretty=format:"%H" -n 2 | tail -n1)
           
           echo "Latest Commit: $LATEST_COMMIT"
           echo "Previous Commit: $PREVIOUS_COMMIT"
