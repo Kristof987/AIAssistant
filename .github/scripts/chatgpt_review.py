@@ -45,7 +45,7 @@ def get_chatgpt_suggestions(code, agent_type):
     # else:
     #     return f"Error from ChatGPT API: {response.status_code}, {response.text}"
 
-    llm = ChatOpenAI(model_name="gpt-4o-mini", api_key={OPENAI_API_KEY})
+    llm = ChatOpenAI(model_name="gpt-4o-mini", api_key=OPENAI_API_KEY)
     memory = ConversationBufferMemory()
 
     conversation = ConversationChain(
