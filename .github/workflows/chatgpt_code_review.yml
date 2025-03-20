@@ -86,7 +86,8 @@ jobs:
           export AGENTS_ARRAY="DOC_COMMENT REFACTOR"
           echo "AGENTS_ARRAY: '$AGENTS_ARRAY'"
           RESPONSE=""
-          declare -A FILE_REVIEWS
+          declare -A FILE_REVIEWS_DOC_COMMENT
+          declare -A FILE_REVIEWS_REFACTOR
           echo "Excluded files: ${{ steps.get_excluded_files.outputs.excluded_files }}"
           IFS=' ' read -ra AGENTS <<< "$AGENTS_ARRAY"
           echo "AGENTS array elements:"
@@ -104,15 +105,21 @@ jobs:
                   CONTENT=$(cat "$file")
                   OUTPUT=$(python .github/scripts/chatgpt_review.py "$file" "$CONTENT" "$agent")
                   echo "$OUTPUT"
-                  RESPONSE+=$'\n### Review for '$file$'\n'$OUTPUT
-                  FILE_REVIEWS[$file]="$OUTPUT"
+                  if [[ "$agent" == "REFACTOR" ]]; then
+                    RESPONSE+=$'\n### Refactor review for '$file$'\n'$OUTPUT
+                    FILE_REVIEWS_REFACTOR[$file]="$OUTPUT"
+                  elif [[ "$agent" == "DOC_COMMENT" ]]; then
+                    RESPONSE+=$'\n### Doc comment review for '$file$'\n'$OUTPUT
+                    FILE_REVIEWS_DOC_COMMENT[$file]="$OUTPUT"
+                  fi
                   echo "--------------------------------"
                 done
              fi
             done
           
           echo "RESPONSE="$RESPONSE"" >> $GITHUB_ENV
-          declare -p FILE_REVIEWS > file_reviews.txt
+          declare -p FILE_REVIEWS_REFACTOR > file_reviews_refactor.txt
+          declare -p FILE_REVIEWS_DOC_COMMENT > file_reviews_doc_comment.txt
 
       - name: Post inline review comments
         env:
@@ -121,15 +128,28 @@ jobs:
           PR_NUMBER=${{ github.event.pull_request.number }}
           REPO=${{ github.repository }}
 
-          declare -A FILE_REVIEWS
-          source file_reviews.txt
+          declare -A FILE_REVIEWS_REFACTOR
+          declare -A FILE_REVIEWS_DOC_COMMENT
+          
+          source file_reviews_refactor.txt
+          source file_reviews_doc_comment.txt
 
-          for file in "${!FILE_REVIEWS[@]}"; do
-            REVIEW="${FILE_REVIEWS[$file]}"
+          for file in "${!FILE_REVIEWS_REFACTOR[@]}"; do
+            REVIEW="${FILE_REVIEWS_REFACTOR[$file]}"
             ESCAPED_REVIEW=$(echo "$REVIEW" | jq -Rs .)  # ✅ Escape newlines and quotes for JSON
             echo "Posting inline comment for $file"
             curl -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
               -H "Accept: application/vnd.github.v3+json" \
               -d "{\"body\": $ESCAPED_REVIEW, \"commit_id\": \"${{ github.event.pull_request.head.sha }}\", \"path\": \"$file\", \"position\": 1}" \
               https://api.github.com/repos/$REPO/pulls/$PR_NUMBER/comments
-            done
+          done
+          
+          for file in "${!FILE_REVIEWS_DOC_COMMENT[@]}"; do
+            REVIEW="${FILE_REVIEWS_DOC_COMMENT[$file]}"
+            ESCAPED_REVIEW=$(echo "$REVIEW" | jq -Rs .)  # ✅ Escape newlines and quotes for JSON
+            echo "Posting inline comment for $file"
+             curl -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
+               -H "Accept: application/vnd.github.v3+json" \
+               -d "{\"body\": $ESCAPED_REVIEW, \"commit_id\": \"${{ github.event.pull_request.head.sha }}\", \"path\": \"$file\", \"position\": 1}" \
+                https://api.github.com/repos/$REPO/pulls/$PR_NUMBER/comments
+          done
