@@ -32,7 +32,7 @@ jobs:
           echo "Latest Commit: $LATEST_COMMIT"
           echo "Previous Commit: $PREVIOUS_COMMIT"
           
-          # Save them as environment variables for later use
+          # Save them as environment variables for later usee
           echo "LATEST_COMMIT=$LATEST_COMMIT" >> $GITHUB_ENV
           echo "PREVIOUS_COMMIT=$PREVIOUS_COMMIT" >> $GITHUB_ENV
 
