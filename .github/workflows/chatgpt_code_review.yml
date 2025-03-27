@@ -150,7 +150,7 @@ jobs:
                   echo "Processing file: $file with agent: $agent"
                   echo "--------------------------------"
                   CONTENT=$(cat "$file")
-                  OUTPUT=$(python .github/scripts/control_agentAdd.py "$file" "$CONTENT" "$agent")
+                  OUTPUT=$(python .github/scripts/control_agent.py "$file" "$CONTENT" "$agent")
                   echo "$OUTPUT"
                   if [[ "$agent" == "REFACTOR" ]]; then
                     RESPONSE+=$'\n### Refactor review for '$file$'\n'$OUTPUT
