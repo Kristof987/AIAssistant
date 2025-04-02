@@ -26,14 +26,12 @@ jobs:
 
       - name: Get Latest Two Commit Hashes
         run: |
-          # Get the latest two commit hashes
           LATEST_COMMIT=$(git log --pretty=format:"%H" -n 1)
           PREVIOUS_COMMIT=$(git log --pretty=format:"%H" -n 2 | tail -n1)
           
           echo "Latest Commit: $LATEST_COMMIT"
           echo "Previous Commit: $PREVIOUS_COMMIT"
           
-          # Save them as environment variables for later usee
           echo "LATEST_COMMIT=$LATEST_COMMIT" >> $GITHUB_ENV
           echo "PREVIOUS_COMMIT=$PREVIOUS_COMMIT" >> $GITHUB_ENV
 
@@ -46,9 +44,7 @@ jobs:
         if: github.event.action == 'synchronize'
         run: |
           echo "New commit added to PR. Analyzing only the last commit...."
-          git log --oneline -5
 
-          # Run git diff and handle empty result case
           CHANGED_FILES=$(git diff --name-only $PREVIOUS_COMMIT $LATEST_COMMIT | tr '\n' ' ')
           
           if [[ -z "$CHANGED_FILES" ]]; then
@@ -63,7 +59,6 @@ jobs:
         run: |
           if [[ "${{ github.event.action }}" == "opened" ]]; then
             echo "PR opened. Analyzing all files..."
-            echo "test message2"
             echo "CHANGED_FILES=${{ steps.changed-files.outputs.all_modified_files }}" >> $GITHUB_ENV
           fi
 
@@ -81,7 +76,7 @@ jobs:
       - name: Print modified files' content
         run: |
           for file in ${{ env.CHANGED_FILES }}; do
-            if [[ -f "$file" ]]; then  # ✅ Check if file exists before reading
+            if [[ -f "$file" ]]; then
               echo "Processing file: $file"
               echo "--------------------------------"
               cat "$file"
@@ -101,7 +96,7 @@ jobs:
       - name: Run Ruff and save JSON output
         run: |
           mkdir -p lint_reports
-          ruff check .github/scripts/chatgpt_review.py --output-format json > lint_reports/ruff_output.json || true
+          ruff check .github/scripts/chatgpt_review.py ./github/scripts/control_agent.py --output-format json > lint_reports/ruff_output.json || true
 
       - name: Print Ruff JSON output to logs
         run: cat lint_reports/ruff_output.json
@@ -110,7 +105,6 @@ jobs:
         id: get_excluded_files
         run: |
           result=$(python -u .llmignore/llmignore_files.py)
-          echo "asdf"
           echo "::set-output name=excluded_files::$result"
 
       - name: Analyze code with ChatGPT
@@ -123,19 +117,19 @@ jobs:
             local file_to_check="$1"
             local excluded_files="${{ steps.get_excluded_files.outputs.excluded_files }}"
           
-            echo "🔍 Checking if '$file_to_check' is in the excluded list..."
-            echo "📂 Excluded files list: $excluded_files"
+            echo "Checking if '$file_to_check' is in the excluded list..."
+            echo "Excluded files list: $excluded_files"
           
-            for excluded in ${excluded_files}; do  # No array syntax here, just space-separated values
+            for excluded in ${excluded_files}; do
               echo "🔄 Comparing '$file_to_check' with '$excluded'..."
               if [[ "$file_to_check" == "$excluded" ]]; then
-                echo "❌ File '$file_to_check' is EXCLUDED!"
-                return 0  # File is in the list (true)
+                echo "File '$file_to_check' is EXCLUDED!"
+                return 0
               fi
             done
           
-            echo "✅ File '$file_to_check' is NOT excluded."
-            return 1  # File is not in the list (false)
+            echo "File '$file_to_check' is NOT excluded."
+            return 1
           }
           
           export AGENTS_ARRAY="DOC_COMMENT REFACTOR"
@@ -191,7 +185,7 @@ jobs:
 
           for file in "${!FILE_REVIEWS_DOC_COMMENT[@]}"; do
             REVIEW="${FILE_REVIEWS_DOC_COMMENT[$file]}"
-            ESCAPED_REVIEW=$(echo "$REVIEW" | jq -Rs .)  # ✅ Escape newlines and quotes for JSON
+            ESCAPED_REVIEW=$(echo "$REVIEW" | jq -Rs .)
             echo "Posting inline comment for $file"
             curl -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
               -H "Accept: application/vnd.github.v3+json" \
@@ -201,7 +195,7 @@ jobs:
           
           for file in "${!FILE_REVIEWS_REFACTOR[@]}"; do
             REVIEW="${FILE_REVIEWS_REFACTOR[$file]}"
-            ESCAPED_REVIEW=$(echo "$REVIEW" | jq -Rs .)  # ✅ Escape newlines and quotes for JSON
+            ESCAPED_REVIEW=$(echo "$REVIEW" | jq -Rs .)
             echo "Posting inline comment for $file"
              curl -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
                -H "Accept: application/vnd.github.v3+json" \
