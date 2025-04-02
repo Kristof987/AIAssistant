@@ -41,19 +41,20 @@ def get_chatgpt_suggestions(code, agent_type, file_path, json_file_path):
         llm=llm
     )
     response = ""
+    numbered_code = write_number_before_line(code)
     match agent_type:
         case "DOC_COMMENT":
-            response = conversation.run(f"Review the following code and suggest improvements regarding doc comments:\n\n{code}\n\n "
+            response = conversation.run(f"Review the following code and suggest improvements regarding doc comments:\n\n{numbered_code}\n\n "
                                  f"It is important to only review that the code contains the necessary doc comments, and if not, write doc comments!"
                                  f"If it contains enough comments, and the existing comments are correct, please write 'No suggestions needed'.")
         case "REFACTOR":
-            response = conversation.run(f"Review the following code and suggest improvements regarding refactoring:\n\n{code}\n\n "
+            response = conversation.run(f"Review the following code and suggest improvements regarding refactoring:\n\n{numbered_code}\n\n "
                                     f"It is important to only review the code regarding refactoring!"
                                     f"If the code is already well refactored, please write 'No suggestions needed'.")
         case "STATIC_ANALYSIS":
             result = subprocess.run(["python", ".github/scripts/static_analysis.py", file_path, json_file_path], capture_output=True, text=True)
 
-            response = conversation.run(f"Review the following code and suggest improvements regarding static analysis:\n\n{code}\n\n "
+            response = conversation.run(f"Review the following code and suggest improvements regarding static analysis:\n\n{numbered_code}\n\n "
                                         f"The code has already been inspected by a static analysis tool. Here you can see what the tool found and in which line: {result.stdout.strip()}"
                                         f"The suggestions should contain the static analysis tool suggestions and also your own suggestions (if you found)"
                                         f"It is important to only review the code regarding static analysis!"
@@ -61,6 +62,15 @@ def get_chatgpt_suggestions(code, agent_type, file_path, json_file_path):
     return response
 
     print("test message")
+
+def write_number_before_line(code):
+    numbered_lines = [
+        f"{i + 1}: {line}" for i, line in enumerate(code.splitlines())
+    ]
+
+    # Join and print/output the result
+    output = "\n".join(numbered_lines)
+    return output
 
 def main():
     if len(sys.argv) < 2:
