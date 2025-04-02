@@ -3,6 +3,8 @@ import sys
 from langchain_community.chat_models import ChatOpenAI
 from langchain.chains import ConversationChain
 
+import numpy
+
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 GITHUB_REPO = os.getenv("GITHUB_REPOSITORY")
