@@ -58,7 +58,13 @@ def get_chatgpt_suggestions(code, agent_type, file_path, json_file_path):
                                         f"The code has already been inspected by a static analysis tool. Here you can see what the tool found and in which line: {result.stdout.strip()}"
                                         f"The suggestions should contain the static analysis tool suggestions and also your own suggestions (if you found)"
                                         f"It is important to only review the code regarding static analysis!"
-                                        f"If the code is already well written, please write 'No suggestions needed'.")
+                                        f"If the code is already well written, please write 'No suggestions needed'."
+                                        f"Write all of the suggestions into the following json format:"
+                                        '''{
+                                        'filename': 'file_path,'
+                                        'line': line_number,
+                                        'comment': your_review_comment
+                                        }''')
     return response
 
     print("test message")
@@ -68,7 +74,6 @@ def write_number_before_line(code):
         f"{i + 1}: {line}" for i, line in enumerate(code.splitlines())
     ]
 
-    # Join and print/output the result
     output = "\n".join(numbered_lines)
     return output
 

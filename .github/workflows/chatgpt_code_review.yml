@@ -107,6 +107,22 @@ jobs:
           result=$(python -u .llmignore/llmignore_files.py)
           echo "::set-output name=excluded_files::$result"
 
+      - name: Add dot at the start of every line in every text file
+        run: |
+          echo "Adding dot prefix to each line..."
+          find . -type f -not -path "./.git/*" | while read file; do
+            if file "$file" | grep -q "text"; then
+              sed -i 's/^/./' "$file"
+            fi
+          done
+
+      - name: Create temporary commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add .
+          git commit -m "Temporary commit to enable full file review"
+
       - name: Analyze code with ChatGPT
         id: chatgpt_review
         env:
@@ -219,3 +235,8 @@ jobs:
               -d "{\"body\": $ESCAPED_REVIEW, \"commit_id\": \"${{ github.event.pull_request.head.sha }}\", \"path\": \"$file\", \"position\": 1}" \
               https://api.github.com/repos/$REPO/pulls/$PR_NUMBER/comments
           done
+
+      - name: Reset repository to discard temporary commit
+        run: |
+          echo "Resetting repository to clean state..."
+          git reset --hard HEAD~1
