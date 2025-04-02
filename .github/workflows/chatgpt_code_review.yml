@@ -121,7 +121,7 @@ jobs:
             echo "Excluded files list: $excluded_files"
           
             for excluded in ${excluded_files}; do
-              echo "🔄 Comparing '$file_to_check' with '$excluded'..."
+              echo "Comparing '$file_to_check' with '$excluded'..."
               if [[ "$file_to_check" == "$excluded" ]]; then
                 echo "File '$file_to_check' is EXCLUDED!"
                 return 0
@@ -218,3 +218,4 @@ jobs:
               -H "Accept: application/vnd.github.v3+json" \
               -d "{\"body\": $ESCAPED_REVIEW, \"commit_id\": \"${{ github.event.pull_request.head.sha }}\", \"path\": \"$file\", \"position\": 1}" \
               https://api.github.com/repos/$REPO/pulls/$PR_NUMBER/comments
+          done
