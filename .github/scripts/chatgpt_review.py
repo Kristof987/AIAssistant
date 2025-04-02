@@ -1,5 +1,5 @@
-import os
 import sys
+import os
 from langchain_community.chat_models import ChatOpenAI
 from langchain.chains import ConversationChain
 
@@ -52,6 +52,8 @@ def get_chatgpt_suggestions(code, agent_type):
 
 
     return response
+
+    print("test message")
 
 def main():
     if len(sys.argv) < 2:
