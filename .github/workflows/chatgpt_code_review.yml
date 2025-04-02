@@ -101,7 +101,7 @@ jobs:
       - name: Run Ruff and save JSON output
         run: |
           mkdir -p lint_reports
-          ruff check src --output-format=json > lint_reports/ruff_output.json
+          ruff check src --format=json > lint_reports/ruff_output.json
 
       - name: Print Ruff JSON output to logs
         run: cat lint_reports/ruff_output.json
