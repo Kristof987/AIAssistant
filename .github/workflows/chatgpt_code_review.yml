@@ -27,7 +27,6 @@ jobs:
       - name: Get Latest Two Commit Hashes
         run: |
           # Get the latest two commit hashes
-          #Test message1
           LATEST_COMMIT=$(git log --pretty=format:"%H" -n 1)
           PREVIOUS_COMMIT=$(git log --pretty=format:"%H" -n 2 | tail -n1)
           
@@ -97,6 +96,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install openai jq
           pip install --upgrade langchain langchain-community openai
+          pip install ruff
+
+      - name: Run Ruff and save JSON output
+        run: |
+          mkdir -p lint_reports
+          ruff check src --format=json > lint_reports/ruff_output.json
+          cat lint_reports/ruff_output.json
 
       - name: Run Python Script and Capture Output
         id: get_excluded_files
