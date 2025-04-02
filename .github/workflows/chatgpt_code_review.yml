@@ -96,7 +96,7 @@ jobs:
       - name: Run Ruff and save JSON output
         run: |
           mkdir -p lint_reports
-          ruff check .github/scripts/chatgpt_review.py .github/scripts/control_agent.py --select ALL --output-format json > lint_reports/ruff_output.json || true
+          ruff check . --select ALL --output-format json > lint_reports/ruff_output.json || true
 
       - name: Print Ruff JSON output to logs
         run: cat lint_reports/ruff_output.json
