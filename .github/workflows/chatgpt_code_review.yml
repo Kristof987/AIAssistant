@@ -132,11 +132,12 @@ jobs:
             return 1
           }
           
-          export AGENTS_ARRAY="DOC_COMMENT REFACTOR"
+          export AGENTS_ARRAY="DOC_COMMENT REFACTOR STATIC_ANALYSIS"
           echo "AGENTS_ARRAY: '$AGENTS_ARRAY'"
           RESPONSE=""
           declare -A FILE_REVIEWS_DOC_COMMENT
           declare -A FILE_REVIEWS_REFACTOR
+          declare -A FILE_REVIEWS_STATIC_ANALYSIS
           echo "Excluded files: ${{ steps.get_excluded_files.outputs.excluded_files }}"
           IFS=' ' read -ra AGENTS <<< "$AGENTS_ARRAY"
           echo "AGENTS array elements:"
@@ -152,7 +153,7 @@ jobs:
                   echo "Processing file: $file with agent: $agent"
                   echo "--------------------------------"
                   CONTENT=$(cat "$file")
-                  OUTPUT=$(python .github/scripts/control_agent.py "$file" "$CONTENT" "$agent")
+                  OUTPUT=$(python .github/scripts/control_agent.py "$file" "$CONTENT" "$agent" lint_reports/ruff_output.json)
                   echo "$OUTPUT"
                   if [[ "$agent" == "REFACTOR" ]]; then
                     RESPONSE+=$'\n### Refactor review for '$file$'\n'$OUTPUT
@@ -160,6 +161,9 @@ jobs:
                   elif [[ "$agent" == "DOC_COMMENT" ]]; then
                     RESPONSE+=$'\n### Doc comment review for '$file$'\n'$OUTPUT
                     FILE_REVIEWS_DOC_COMMENT[$file]="$OUTPUT"
+                  elif [[ "$agent" == "STATIC_ANALYSIS" ]]; then
+                    RESPONSE+=$'\n### Static analysis review for '$file$'\n'$OUTPUT
+                    FILE_REVIEWS_STATIC_ANALYSIS[$file]="$OUTPUT"
                   fi
                   echo "--------------------------------"
                 done
@@ -169,6 +173,7 @@ jobs:
           echo "RESPONSE="$RESPONSE"" >> $GITHUB_ENV
           declare -p FILE_REVIEWS_REFACTOR > file_reviews_refactor.txt
           declare -p FILE_REVIEWS_DOC_COMMENT > file_reviews_doc_comment.txt
+          declare -p FILE_REVIEWS_STATIC_ANALYSIS > file_reviews_static_analysis.txt
 
       - name: Post inline review comments
         env:
@@ -179,9 +184,11 @@ jobs:
 
           declare -A FILE_REVIEWS_REFACTOR
           declare -A FILE_REVIEWS_DOC_COMMENT
+            declare -A FILE_REVIEWS_STATIC_ANALYSIS
           
           source file_reviews_refactor.txt
           source file_reviews_doc_comment.txt
+          source file_reviews_static_analysis.txt
 
           for file in "${!FILE_REVIEWS_DOC_COMMENT[@]}"; do
             REVIEW="${FILE_REVIEWS_DOC_COMMENT[$file]}"
@@ -202,3 +209,12 @@ jobs:
                -d "{\"body\": $ESCAPED_REVIEW, \"commit_id\": \"${{ github.event.pull_request.head.sha }}\", \"path\": \"$file\", \"position\": 1}" \
                 https://api.github.com/repos/$REPO/pulls/$PR_NUMBER/comments
           done
+          
+          for file in "${!FILE_REVIEWS_STATIC_ANALYSIS[@]}"; do
+            REVIEW="${FILE_REVIEWS_STATIC_ANALYSIS[$file]}"
+            ESCAPED_REVIEW=$(echo "$REVIEW" | jq -Rs .)
+            echo "Posting inline comment for $file"
+            curl -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
+              -H "Accept: application/vnd.github.v3+json" \
+              -d "{\"body\": $ESCAPED_REVIEW, \"commit_id\": \"${{ github.event.pull_request.head.sha }}\", \"path\": \"$file\", \"position\": 1}" \
+              https://api.github.com/repos/$REPO/pulls/$PR_NUMBER/comments

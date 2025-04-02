@@ -1,4 +1,5 @@
 import sys
+import subprocess
 import os
 from langchain_community.chat_models import ChatOpenAI
 from langchain.chains import ConversationChain
@@ -15,7 +16,7 @@ HEADERS = {
     "Accept": "application/vnd.github.v3+json",
 }
 
-def get_chatgpt_suggestions(code, agent_type):
+def get_chatgpt_suggestions(code, agent_type, file_path, json_file_path):
     """Sends the code to ChatGPT for review and retrieves suggestions."""
     # url = "https://api.openai.com/v1/chat/completions"
     # headers = {"Authorization": f"Bearer {OPENAI_API_KEY}", "Content-Type": "application/json"}
@@ -49,8 +50,14 @@ def get_chatgpt_suggestions(code, agent_type):
             response = conversation.run(f"Review the following code and suggest improvements regarding refactoring:\n\n{code}\n\n "
                                     f"It is important to only review the code regarding refactoring!"
                                     f"If the code is already well refactored, please write 'No suggestions needed'.")
+        case "STATIC_ANALYSIS":
+            result = subprocess.run(["python", ".github/scripts/static_analysis.py", file_path, json_file_path], capture_output=True, text=True)
 
-
+            response = conversation.run(f"Review the following code and suggest improvements regarding static analysis:\n\n{code}\n\n "
+                                        f"The code has already been inspected by a static analysis tool. Here you can see what the tool found and in which line: {result.stdout.strip()}"
+                                        f"The suggestions should contain the static analysis tool suggestions and also your own suggestions (if you found)"
+                                        f"It is important to only review the code regarding static analysis!"
+                                        f"If the code is already well written, please write 'No suggestions needed'.")
     return response
 
     print("test message")
@@ -63,8 +70,9 @@ def main():
     file_path = sys.argv[1]
     code = sys.argv[2]
     agent_type = sys.argv[3]
+    json_file_path = sys.argv[4]
     print(f"Reviewing file: {file_path}")
-    suggestions = get_chatgpt_suggestions(code, agent_type)
+    suggestions = get_chatgpt_suggestions(code, agent_type, file_path, json_file_path)
     comment = f"### Review for `{file_path}`\n\n{suggestions}"
     print(comment)
 
