@@ -132,7 +132,7 @@ jobs:
             return 1
           }
           
-          export AGENTS_ARRAY="DOC_COMMENT REFACTOR STATIC_ANALYSIS"
+          export AGENTS_ARRAY="STATIC_ANALYSIS"
           echo "AGENTS_ARRAY: '$AGENTS_ARRAY'"
           RESPONSE=""
           declare -A FILE_REVIEWS_DOC_COMMENT
