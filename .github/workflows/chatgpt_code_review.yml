@@ -34,6 +34,8 @@ jobs:
           
           echo "LATEST_COMMIT=$LATEST_COMMIT" >> $GITHUB_ENV
           echo "PREVIOUS_COMMIT=$PREVIOUS_COMMIT" >> $GITHUB_ENV
+          
+          mkdir -p tmp
 
       - name: Get changed files
         if: github.event.action == 'opened'
