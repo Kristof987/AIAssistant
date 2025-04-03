@@ -64,7 +64,9 @@ def get_chatgpt_suggestions(code, agent_type, file_path, json_file_path):
                                         'filename': 'file_path,'
                                         'line': line_number,
                                         'comment': your_review_comment
-                                        }''')
+                                        }'''
+                                        "It is very critical that you answer only as the above object and JSON stringify it as a single string."
+                                        "Don't include any other verbose explanatiouns and don't include the markdown syntax anywhere.")
     return response
 
     print("test message")
