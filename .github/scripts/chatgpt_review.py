@@ -61,7 +61,6 @@ def get_chatgpt_suggestions(code, agent_type, file_path, json_file_path):
                                         f"If the code is already well written, please write 'No suggestions needed'."
                                         f"Write all of the suggestions into the following json format:"
                                         '''{
-                                        'filename': 'file_path,'
                                         'line': line_number,
                                         'comment': your_review_comment
                                         }'''
