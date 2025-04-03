@@ -171,14 +171,14 @@ jobs:
             done
           
           echo "RESPONSE="$RESPONSE"" >> $GITHUB_ENV
-          declare -p FILE_REVIEWS_REFACTOR > file_reviews_refactor.txt
-          declare -p FILE_REVIEWS_DOC_COMMENT > file_reviews_doc_comment.txt
-          declare -p FILE_REVIEWS_STATIC_ANALYSIS > file_reviews_static_analysis.txt
+          declare -p FILE_REVIEWS_REFACTOR > tmp/file_reviews_refactor.txt
+          declare -p FILE_REVIEWS_DOC_COMMENT > tmp/file_reviews_doc_comment.txt
+          declare -p FILE_REVIEWS_STATIC_ANALYSIS > tmp/file_reviews_static_analysis.txt
 
       - name: Add dot at the start of every line in every text file
         run: |
           echo "Adding dot prefix to each line..."
-          find . -type f -not -path "./.git/*" | while read file; do
+          find . -type f -not -path "./.git/*" -not -path "./tmp/*" | while read file; do
             if file "$file" | grep -q "text"; then
               sed -i 's/^/./' "$file"
             fi
@@ -200,11 +200,11 @@ jobs:
 
           declare -A FILE_REVIEWS_REFACTOR
           declare -A FILE_REVIEWS_DOC_COMMENT
-            declare -A FILE_REVIEWS_STATIC_ANALYSIS
+          declare -A FILE_REVIEWS_STATIC_ANALYSIS
           
-          source file_reviews_refactor.txt
-          source file_reviews_doc_comment.txt
-          source file_reviews_static_analysis.txt
+          source tmp/file_reviews_refactor.txt
+          source tmp/file_reviews_doc_comment.txt
+          source tmp/file_reviews_static_analysis.txt
 
           for file in "${!FILE_REVIEWS_DOC_COMMENT[@]}"; do
             REVIEW="${FILE_REVIEWS_DOC_COMMENT[$file]}"
