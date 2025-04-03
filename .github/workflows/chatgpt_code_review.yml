@@ -107,22 +107,6 @@ jobs:
           result=$(python -u .llmignore/llmignore_files.py)
           echo "::set-output name=excluded_files::$result"
 
-      - name: Add dot at the start of every line in every text file
-        run: |
-          echo "Adding dot prefix to each line..."
-          find . -type f -not -path "./.git/*" | while read file; do
-            if file "$file" | grep -q "text"; then
-              sed -i 's/^/./' "$file"
-            fi
-          done
-
-      - name: Create temporary commit
-        run: |
-          git config user.name "github-actions"
-          git config user.email "actions@github.com"
-          git add .
-          git commit -m "Temporary commit to enable full file review"
-
       - name: Analyze code with ChatGPT
         id: chatgpt_review
         env:
@@ -190,6 +174,22 @@ jobs:
           declare -p FILE_REVIEWS_REFACTOR > file_reviews_refactor.txt
           declare -p FILE_REVIEWS_DOC_COMMENT > file_reviews_doc_comment.txt
           declare -p FILE_REVIEWS_STATIC_ANALYSIS > file_reviews_static_analysis.txt
+
+      - name: Add dot at the start of every line in every text file
+        run: |
+          echo "Adding dot prefix to each line..."
+          find . -type f -not -path "./.git/*" | while read file; do
+            if file "$file" | grep -q "text"; then
+              sed -i 's/^/./' "$file"
+            fi
+          done
+
+      - name: Create temporary commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add .
+          git commit -m "Temporary commit to enable full file review"
 
       - name: Post inline review comments
         env:
