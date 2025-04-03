@@ -244,9 +244,21 @@ jobs:
               echo "  📄 Line number: $line"
               echo "  💬 Comment: $comment"
             
+            json_body=$(jq -n \
+            --arg body "$comment" \
+            --arg path "$file" \
+            --argjson position "$line" \
+            --arg commit_id "${{ github.event.pull_request.head.sha }}" \
+            '{
+              body: $body,
+              commit_id: $commit_id,
+              path: $path,
+              position: $position
+            }')
+
             curl -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
               -H "Accept: application/vnd.github.v3+json" \
-              -d "{\"body\": $comment, \"commit_id\": \"${{ github.event.pull_request.head.sha }}\", \"path\": \"$file\", \"position\": $line}" \
+              -d "$json_body" \
               https://api.github.com/repos/$REPO/pulls/$PR_NUMBER/comments  
               
             done
