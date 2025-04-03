@@ -232,8 +232,10 @@ jobs:
             REVIEW="${FILE_REVIEWS_STATIC_ANALYSIS[$file]}"
             ESCAPED_REVIEW=$(echo "$REVIEW" | jq -Rs .)
             echo "Posting inline comment for $file"
-          
-            echo "$ESCAPED_REVIEW" | jq -r --arg file "$file" '.[] | select(.filename == $file) | "\(.line)|\(.comment)"' | while IFS='|' read -r line comment; do
+            
+            final_review=$(echo "$ESCAPED_REVIEW" | sed 's/^```json$//' | sed 's/^```$//' | sed '/^```/d')
+            
+            echo "$final_review" | jq -r --arg file "$file" '.[] | select(.filename == $file) | "\(.line)|\(.comment)"' | while IFS='|' read -r line comment; do
             echo "  📄 Line number: $line"
             echo "  💬 Comment: $comment"
             
