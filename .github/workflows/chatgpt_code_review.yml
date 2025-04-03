@@ -241,8 +241,8 @@ jobs:
           
             echo "$final_review"
             echo "$final_review" | jq -r 'fromjson | .[] | "\(.line)|\(.comment)"' | while IFS='|' read -r line comment; do
-              echo "  📄 Line number: $line"
-              echo "  💬 Comment: $comment"
+              echo " 📄 Line number: $line"
+              echo " 💬 Comment: $comment"
             
             json_body=$(jq -n \
             --arg body "$comment" \
