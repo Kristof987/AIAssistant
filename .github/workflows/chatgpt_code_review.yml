@@ -240,7 +240,7 @@ jobs:
             final_review=$(echo "$cleaned_review" | tr -d '\000-\031')
           
             echo "$final_review"
-            echo "$final_review" | "\(.line)|\(.comment)"' | while IFS='|' read -r line comment; do
+            echo "$final_review" | jq -r --arg file "$file" '.[] | select(.filename == $file) | "\(.line)|\(.comment)"' | while IFS='|' read -r line comment; do
               echo "  📄 Line number: $line"
               echo "  💬 Comment: $comment"
             
