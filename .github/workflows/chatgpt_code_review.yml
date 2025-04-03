@@ -234,10 +234,10 @@ jobs:
             echo "Posting inline comment for $file"
 
             decoded_review=$(printf "%b" "$ESCAPED_REVIEW")
-
-            cleaned_review=$(echo "$decoded_review" | sed '/^```.*$/d')
             
-            final_review=$(echo "$cleaned_review" | tr -d '\000-\031')
+            cleaned_review=$(echo "$decoded_review" | sed 's/```json//g' | sed 's/```//g')
+            
+            final_review=$(echo "$cleaned_review" | tr -d '\000-\031'
           
             echo "$final_review"
             echo "$final_review" | jq -r --arg file "$file" '.[] | select(.filename == $file) | "\(.line)|\(.comment)"' | while IFS='|' read -r line comment; do
