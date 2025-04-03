@@ -233,7 +233,7 @@ jobs:
             ESCAPED_REVIEW=$(echo "$REVIEW" | jq -Rs .)
             echo "Posting inline comment for $file"
             
-            final_review=$(echo "$ESCAPED_REVIEW" | sed 's/^```json$//' | sed 's/^```$//' | sed '/^```/d')
+            final_review=$(printf "%b" "$ESCAPED_REVIEW" | sed '/^```.*$/d')
             echo "$final_review"
             echo "$final_review" | jq -r --arg file "$file" '.[] | select(.filename == $file) | "\(.line)|\(.comment)"' | while IFS='|' read -r line comment; do
             echo "  📄 Line number: $line"
