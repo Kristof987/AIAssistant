@@ -54,7 +54,7 @@ def get_chatgpt_suggestions(code, agent_type, file_path, json_file_path):
         case "STATIC_ANALYSIS":
             result = subprocess.run(["python", ".github/scripts/static_analysis.py", file_path, json_file_path], capture_output=True, text=True)
 
-            response = conversation.run(f"Review the following code and suggest improvements regarding static analysis:\n\n{numbered_code}\n\n "
+            response = conversation.run(f"Review the following code and suggest improvements regarding static analysis in JSON format, see down:\n\n{numbered_code}\n\n "
                                         f"The code has already been inspected by a static analysis tool. Here you can see what the tool found and in which line: {result.stdout.strip()}"
                                         f"The suggestions should contain the static analysis tool suggestions and also your own suggestions (if you found)"
                                         f"It is important to only review the code regarding static analysis!"
