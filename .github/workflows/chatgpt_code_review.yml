@@ -230,7 +230,7 @@ jobs:
           
           for file in "${!FILE_REVIEWS_STATIC_ANALYSIS[@]}"; do
             REVIEW="${FILE_REVIEWS_STATIC_ANALYSIS[$file]}"
-            ESCAPED_REVIEW=$(echo "$REVIEW" | jq -Rs .)
+            ESCAPED_REVIEW="$REVIEW"
             echo "Posting inline comment for $file"
 
             decoded_review=$(printf "%b" "$ESCAPED_REVIEW")
