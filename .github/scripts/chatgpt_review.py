@@ -64,8 +64,7 @@ def get_chatgpt_suggestions(code, agent_type, file_path, json_file_path):
                                         'filename': 'file_path', (given before)
                                         'line': line_number,
                                         'comment': your_review_comment
-                                        }
-                                        Do NOT write anything else!! Only the json format!!''')
+                                        }''')
     return response
 
     print("test message")
@@ -87,8 +86,9 @@ def main():
     code = sys.argv[2]
     agent_type = sys.argv[3]
     json_file_path = sys.argv[4]
+    print(f"Reviewing file: {file_path}")
     suggestions = get_chatgpt_suggestions(code, agent_type, file_path, json_file_path)
-    comment = f"{suggestions}"
+    comment = f"### Review for `{file_path}`\n\n{suggestions}"
     print(comment)
 
 
