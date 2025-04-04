@@ -41,6 +41,7 @@ def get_chatgpt_suggestions(code, agent_type, file_path, json_file_path):
         llm=llm
     )
     response = ""
+
     numbered_code = write_number_before_line(code)
     match agent_type:
         case "DOC_COMMENT":
