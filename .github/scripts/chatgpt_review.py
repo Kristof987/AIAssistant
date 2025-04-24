@@ -91,7 +91,7 @@ def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_file
                         with open(file_path, "w") as file:
                             file.write(response)
                     case "STATIC_ANALYSIS":
-                        json_content = run_ruff_linter(code)
+                        json_content = run_ruff_linter(code, changed_file)
 
                         result = subprocess.run(["python", ".github/scripts/static_analysis.py", changed_file, json_content], capture_output=True, text=True)
                         print("debug: static analysis result")
