@@ -1,15 +1,13 @@
 import subprocess
 import sys
 
-import numpy as np
-
 def main():
-    file_path = sys.argv[1]
-    code = sys.argv[2]
-    agent_type = sys.argv[3]
-    json_file_path = sys.argv[4]
+    agent_list = sys.argv[1]
+    json_file_path = sys.argv[2]
+    excluded_files = sys.argv[3]
+    changed_files = sys.argv[4]
 
-    subprocess.run(["python", ".github/scripts/chatgpt_review.py", file_path, code, agent_type, json_file_path])
+    subprocess.run(["python", ".github/scripts/chatgpt_review.py", agent_list, json_file_path, excluded_files, changed_files])
 
 
 if __name__ == "__main__":

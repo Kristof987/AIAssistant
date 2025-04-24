@@ -115,67 +115,11 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         shell: bash
         run: |
-          is_excluded_file() {
-            local file_to_check="$1"
-            local excluded_files="${{ steps.get_excluded_files.outputs.excluded_files }}"
-          
-            echo "Checking if '$file_to_check' is in the excluded list..."
-            echo "Excluded files list: $excluded_files"
-          
-            for excluded in ${excluded_files}; do
-              echo "Comparing '$file_to_check' with '$excluded'..."
-              if [[ "$file_to_check" == "$excluded" ]]; then
-                echo "File '$file_to_check' is EXCLUDED!"
-                return 0
-              fi
-            done
-          
-            echo "File '$file_to_check' is NOT excluded."
-            return 1
-          }
-          
-          export AGENTS_ARRAY="STATIC_ANALYSIS"
+          export AGENTS_ARRAY="STATIC_ANALYSIS DOC_COMMENT REFACTOR"
           echo "AGENTS_ARRAY: '$AGENTS_ARRAY'"
-          RESPONSE=""
-          declare -A FILE_REVIEWS_DOC_COMMENT
-          declare -A FILE_REVIEWS_REFACTOR
-          declare -A FILE_REVIEWS_STATIC_ANALYSIS
-          echo "Excluded files: ${{ steps.get_excluded_files.outputs.excluded_files }}"
-          IFS=' ' read -ra AGENTS <<< "$AGENTS_ARRAY"
-          echo "AGENTS array elements:"
-          for agent in "${AGENTS[@]}"; do
-            echo "- $agent"
-          done
-            for file in ${{ env.CHANGED_FILES }}; do
-             if is_excluded_file "$file"; then
-                echo "Skipping excluded file: $file"
-             else
-                AGENTS=($AGENTS_ARRAY)
-                for agent in "${AGENTS[@]}"; do
-                  echo "Processing file: $file with agent: $agent"
-                  echo "--------------------------------"
-                  CONTENT=$(cat "$file")
-                  OUTPUT=$(python .github/scripts/control_agent.py "$file" "$CONTENT" "$agent" lint_reports/ruff_output.json)
-                  echo "$OUTPUT"
-                  if [[ "$agent" == "REFACTOR" ]]; then
-                    RESPONSE+=$'\n### Refactor review for '$file$'\n'$OUTPUT
-                    FILE_REVIEWS_REFACTOR[$file]="$OUTPUT"
-                  elif [[ "$agent" == "DOC_COMMENT" ]]; then
-                    RESPONSE+=$'\n### Doc comment review for '$file$'\n'$OUTPUT
-                    FILE_REVIEWS_DOC_COMMENT[$file]="$OUTPUT"
-                  elif [[ "$agent" == "STATIC_ANALYSIS" ]]; then
-                    RESPONSE+=$'\n### Static analysis review for '$file$'\n'$OUTPUT
-                    FILE_REVIEWS_STATIC_ANALYSIS[$file]="$OUTPUT"
-                  fi
-                  echo "--------------------------------"
-                done
-             fi
-            done
           
-          echo "RESPONSE="$RESPONSE"" >> $GITHUB_ENV
-          declare -p FILE_REVIEWS_REFACTOR > tmp/file_reviews_refactor.txt
-          declare -p FILE_REVIEWS_DOC_COMMENT > tmp/file_reviews_doc_comment.txt
-          declare -p FILE_REVIEWS_STATIC_ANALYSIS > tmp/file_reviews_static_analysis.txt
+          python .github/scripts/control_agent.py "$AGENTS_ARRAY" lint_reports/ruff_output.json "${{ steps.get_excluded_files.outputs.excluded_files }}" "${{ env.CHANGED_FILES }}"
+
 
       - name: Add dot at the start of every line in every text file
         run: |
@@ -199,69 +143,41 @@ jobs:
         run: |
           PR_NUMBER=${{ github.event.pull_request.number }}
           REPO=${{ github.repository }}
-
-          declare -A FILE_REVIEWS_REFACTOR
-          declare -A FILE_REVIEWS_DOC_COMMENT
-          declare -A FILE_REVIEWS_STATIC_ANALYSIS
           
-          source tmp/file_reviews_refactor.txt
-          source tmp/file_reviews_doc_comment.txt
-          source tmp/file_reviews_static_analysis.txt
-
-          for file in "${!FILE_REVIEWS_DOC_COMMENT[@]}"; do
-            REVIEW="${FILE_REVIEWS_DOC_COMMENT[$file]}"
-            ESCAPED_REVIEW=$(echo "$REVIEW" | jq -Rs .)
-            echo "Posting inline comment for $file"
-            curl -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
-              -H "Accept: application/vnd.github.v3+json" \
-              -d "{\"body\": $ESCAPED_REVIEW, \"commit_id\": \"${{ github.event.pull_request.head.sha }}\", \"path\": \"$file\", \"position\": 1}" \
-              https://api.github.com/repos/$REPO/pulls/$PR_NUMBER/comments
-          done
-          
-          for file in "${!FILE_REVIEWS_REFACTOR[@]}"; do
-            REVIEW="${FILE_REVIEWS_REFACTOR[$file]}"
-            ESCAPED_REVIEW=$(echo "$REVIEW" | jq -Rs .)
-            echo "Posting inline comment for $file"
-             curl -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
-               -H "Accept: application/vnd.github.v3+json" \
-               -d "{\"body\": $ESCAPED_REVIEW, \"commit_id\": \"${{ github.event.pull_request.head.sha }}\", \"path\": \"$file\", \"position\": 1}" \
-                https://api.github.com/repos/$REPO/pulls/$PR_NUMBER/comments
-          done
-          
-          for file in "${!FILE_REVIEWS_STATIC_ANALYSIS[@]}"; do
-            REVIEW="${FILE_REVIEWS_STATIC_ANALYSIS[$file]}"
-            ESCAPED_REVIEW="$REVIEW"
-            echo "Posting inline comment for $file"
-
-            decoded_review=$(printf "%b" "$ESCAPED_REVIEW")
+          for review_file in tmp/*; do
+              file_name=$(basename "$review_file" | sed 's/_review.*\.txt$//')
             
-            cleaned_review=$(echo "$decoded_review" | sed 's/```json//g' | sed 's/```//g')
+              echo "📄 Fájl: $file_name → Review: $review_file"
             
-            final_review=$(echo "$cleaned_review" | tr -d '\000-\031')
-          
-            echo "$final_review"
-            echo "$final_review" | jq -r '.[] | "\(.line)|\(.comment)"' | while IFS='|' read -r line comment; do
-              echo " 📄 Line number: $line"
-              echo " 💬 Comment: $comment"
+              review_content=$(cat "$review_file")
             
-            json_body=$(jq -n \
-            --arg body "$comment" \
-            --arg path "$file" \
-            --argjson position "$line" \
-            --arg commit_id "${{ github.event.pull_request.head.sha }}" \
-            '{
-              body: $body,
-              commit_id: $commit_id,
-              path: $path,
-              position: $position
-            }')
+              echo "Posting inline comment for $file"
 
-            curl -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
-              -H "Accept: application/vnd.github.v3+json" \
-              -d "$json_body" \
-              https://api.github.com/repos/$REPO/pulls/$PR_NUMBER/comments  
+              cleaned_review=$(echo "review_content" | sed 's/```json//g' | sed 's/```//g')
+              final_review=$(echo "$cleaned_review" | tr -d '\000-\031')
+            
+              echo "$final_review"
+              echo "$final_review" | jq -r '.[] | "\(.line)|\(.comment)"' | while IFS='|' read -r line comment; do
+                echo " 📄 Line number: $line"
+                echo " 💬 Comment: $comment"
               
-            done
+                json_body=$(jq -n \
+                  --arg body "$comment" \
+                  --arg path "$file_name" \
+                  --argjson position "$line" \
+                  --arg commit_id "${{ github.event.pull_request.head.sha }}" \
+                  '{
+                    body: $body,
+                    commit_id: $commit_id,
+                    path: $path,
+                    position: $position
+                  }')
+    
+                curl -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
+                  -H "Accept: application/vnd.github.v3+json" \
+                  -d "$json_body" \
+                  https://api.github.com/repos/$REPO/pulls/$PR_NUMBER/comments  
+              done
           done
 
       - name: Reset repository to discard temporary commit
