@@ -13,3 +13,4 @@ todo_project/manage.py
 .gitignore
 README.md
 consts/static_analysis_prompt.py
+consts/__init__.py
