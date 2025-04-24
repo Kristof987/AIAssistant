@@ -145,7 +145,7 @@ jobs:
           REPO=${{ github.repository }}
           
           find tmp -type f -name "*.txt" | while read -r review_file; do
-              file_name=$(basename "$review_file" | sed 's/_tmp_llm_review.*\.txt$//')
+              file_name=$(echo "$review_file" | sed -E 's|.*/tmp/(.*)_tmp_llm_review.*\.txt$|\1|')
             
               echo "📄 Fájl: $file_name → Review: $review_file"
             
@@ -160,6 +160,7 @@ jobs:
               output=$(python .github/scripts/json_extracter.py "$final_review")
             
               echo "$output"
+              echo 
               echo "$output" | jq -r '.[] | "\(.line)|\(.comment)"' | while IFS='|' read -r line comment; do
                 echo " 📄 Line number: $line"
                 echo " 💬 Comment: $comment"
