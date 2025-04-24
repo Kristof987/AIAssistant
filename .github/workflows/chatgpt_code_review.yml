@@ -146,7 +146,7 @@ jobs:
           find tmp -type f -name "*_tmp_llm_review*.txt" | while read -r review_file; do
               file_name=$(python .github/scripts/parse_file_name.py "$review_file")
             
-              echo "📄 Fájl: $file_name → Review: $review_file"
+              echo "Fájl: $file_name → Review: $review_file"
             
               review_content=$(cat "$review_file")
               echo "$review_content"
