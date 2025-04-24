@@ -43,7 +43,12 @@ def run_ruff_linter(code, file_path):
         code = code,
         file_path = file_path
     )
+
+    print("Response: ")
+
     response = conversation.run(prompt)
+
+    print(response)
 
     result = subprocess.run([response], capture_output=True, text=True)
     return result.stdout.strip()

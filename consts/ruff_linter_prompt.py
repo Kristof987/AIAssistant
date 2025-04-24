@@ -16,4 +16,6 @@ RUFF_LINTER_PROMPT = textwrap.dedent("""\
      - Do not generate a pyproject.toml file — include everything directly in the command.
      - Return only the command, nothing else, but in a way, so it can be called from a subprocess.run() block.
      - The only file in the command should be {file_path}.
+     - Do not include any markdown formatting or code fences or the word "python".
+     - The output should be a command as an array, without anything else.
 """)
