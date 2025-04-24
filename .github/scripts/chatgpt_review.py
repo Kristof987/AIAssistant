@@ -6,6 +6,8 @@ from langchain.chains import ConversationChain
 
 import numpy
 
+from consts.static_analysis_prompt import STATIC_ANALYSIS_PROMPT
+
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 GITHUB_REPO = os.getenv("GITHUB_REPOSITORY")
@@ -71,27 +73,21 @@ def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_file
                             file.write(response)
                     case "STATIC_ANALYSIS":
                         result = subprocess.run(["python", ".github/scripts/static_analysis.py", changed_file, json_file_path], capture_output=True, text=True)
+                        print("debug: static analysis result")
+                        print(result)
 
-                        response = conversation.run(f"Review the following code and suggest improvements regarding static analysis in JSON format, see down:\n\n{numbered_code}\n\n "
-                                                    f"The code has already been inspected by a static analysis tool. Here you can see what the tool found and in which line: {result.stdout.strip()}"
-                                                    f"The suggestions should contain the static analysis tool suggestions and also your own suggestions (if you found)"
-                                                    f"It is important to only review the code regarding static analysis!"
-                                                    f"If the code is already well written, please write 'No suggestions needed'."
-                                                    f"Return only valid JSON without Markdown formatting or explanation. Do not use triple backticks (```), and do not add any text before or after the JSON."
-                                                    f"Write all of the suggestions into the following json format:"
-                                                    '''{
-                                                    'line': line_number,
-                                                    'comment': your_review_comment
-                                                    }'''
-                                                    "It is very critical that you answer only as the above object and JSON stringify it as a single string."
-                                                    "Don't include any other verbose explanations and don't include the markdown syntax anywhere.")
+                        prompt = STATIC_ANALYSIS_PROMPT.format(
+                            numbered_code = numbered_code,
+                            result = result.stdout.strip()
+                        )
+
+                        response = conversation.run(prompt)
 
                         file_path = "tmp/" + changed_file + "_tmp_llm_review_static_analysis.txt"
                         os.makedirs(os.path.dirname(file_path), exist_ok=True)
 
                         with open(file_path, "w") as file:
                             file.write(response)
-    print("test message")
 
 def write_number_before_line(code):
     numbered_lines = [
