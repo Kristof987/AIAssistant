@@ -8,8 +8,8 @@ REFACTOR_PROMPT = textwrap.dedent("""\
     Please follow these instructions carefully:
     
     1. Only focus on improvements, that somehow refactors the code.
-    2. This means, do not change the code logic, but only improve the code structure.
-    3. If the code is already well refactored and no suggestions are needed, return with "No suggestions needed".
+    2. This means, do not changes that alter the code logic, but only improve the code structure.
+    3. If the code is already well refactored and no suggestions are needed, return with empty JSON array.
     4. Avoid giving generic or superficial comments.
     5. Only suggest improvements that address actual refactoring problems, bug, etc.
     
@@ -31,4 +31,12 @@ REFACTOR_PROMPT = textwrap.dedent("""\
      - Work carefully with the line numbers, as they are important for the output.
 
     This output will be consumed by another program, so format strictly as described.
+    
+    Think step-by-step before answering. Here's a few tips:
+     - What is your task?
+     - What are the instructions and requirements? How should the output look like?
+     - What is the code about? What does it do?
+     - What are the important parts of the code?
+     - What are the potential improvements?
+     - Does these improvements actually improvements? Or just another code?
 """)
