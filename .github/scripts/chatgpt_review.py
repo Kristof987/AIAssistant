@@ -6,14 +6,13 @@ import json
 from langchain_community.chat_models import ChatOpenAI
 from langchain.chains import ConversationChain
 
-from consts.refactor_prompt import REFACTOR_PROMPT
-
 current_dir = os.path.dirname(__file__)
 root_path = os.path.abspath(os.path.join(current_dir, "..", ".."))
 sys.path.append(root_path)
 
 from consts.static_analysis_prompt import STATIC_ANALYSIS_PROMPT
 from consts.ruff_linter_prompt import RUFF_LINTER_PROMPT
+from consts.refactor_prompt import REFACTOR_PROMPT
 
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
