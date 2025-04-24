@@ -3,7 +3,7 @@ import textwrap
 RUFF_LINTER_PROMPT = textwrap.dedent("""\
     {code}
     
-    There is a Python file of mine that I would like to check with ruff linter.
+    There is a Python file of mine that I would like to check with ruff linter, its name is {file_path}.
     Analyze it and determine which real, relevant issues ruff would report specifically for this file.
     Then write an exact ruff check command including only the necessary rules — do not use the ALL option.
     
@@ -15,4 +15,5 @@ RUFF_LINTER_PROMPT = textwrap.dedent("""\
     Output requirements:
      - Do not generate a pyproject.toml file — include everything directly in the command.
      - Return only the command, nothing else, but in a way, so it can be called from a subprocess.run() block.
+     - The only file in the command should be {file_path}.
 """)

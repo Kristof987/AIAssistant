@@ -33,14 +33,15 @@ def get_content(file_path):
         content = file.read()
     return content
 
-def run_ruff_linter(code):
+def run_ruff_linter(code, file_path):
     llm = ChatOpenAI(model_name="gpt-4o-mini", api_key=OPENAI_API_KEY)
     conversation = ConversationChain(
         llm=llm
     )
 
     prompt = RUFF_LINTER_PROMPT.format(
-        code = code
+        code = code,
+        file_path = file_path
     )
     response = conversation.run(prompt)
 
