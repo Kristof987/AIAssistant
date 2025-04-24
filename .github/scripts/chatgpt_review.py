@@ -55,6 +55,8 @@ def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_file
                                              f"If it contains enough comments, and the existing comments are correct, please write 'No suggestions needed'.")
                         file_path = "tmp/" + changed_file + "_review_doc_comment.txt"
 
+                        os.makedirs(os.path.dirname(file_path), exist_ok=True)
+
                         with open(file_path, "w") as file:
                             file.write(response)
                     case "REFACTOR":
@@ -62,6 +64,8 @@ def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_file
                                                 f"It is important to only review the code regarding refactoring!"
                                                 f"If the code is already well refactored, please write 'No suggestions needed'.")
                         file_path = "tmp/" + changed_file + "_review_refactor.txt"
+
+                        os.makedirs(os.path.dirname(file_path), exist_ok=True)
 
                         with open(file_path, "w") as file:
                             file.write(response)
@@ -82,6 +86,8 @@ def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_file
                                                     "Don't include any other verbose explanations and don't include the markdown syntax anywhere.")
 
                         file_path = "tmp/" + changed_file + "_review_static_analysis.txt"
+
+                        os.makedirs(os.path.dirname(file_path), exist_ok=True)
 
                         with open(file_path, "w") as file:
                             file.write(response)
