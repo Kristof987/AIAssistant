@@ -154,7 +154,7 @@ jobs:
              
               echo "Posting inline comment for $file_name"
 
-              cleaned_review=$(echo "review_content" | sed 's/```json//g' | sed 's/```//g')
+              cleaned_review=$(echo "$review_content" | sed 's/```json//g' | sed 's/```//g')
               final_review=$(echo "$cleaned_review" | tr -d '\000-\031')
           
               output=$(python .github/scripts/json_extracter.py "$final_review")
