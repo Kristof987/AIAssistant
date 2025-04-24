@@ -53,7 +53,7 @@ def run_ruff_linter(code, file_path):
     print(command_list)
 
     result = subprocess.run(command_list, capture_output=True, text=True)
-    print(result.stdout.strip())
+
     return result.stdout.strip()
 
 def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_files):
