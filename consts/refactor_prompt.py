@@ -9,7 +9,7 @@ REFACTOR_PROMPT = textwrap.dedent("""\
     
     1. Only focus on improvements, that somehow refactors the code.
     2. This means, do not change the code logic, but only improve the code structure.
-    3. If the code is already well refactored and no suggestions are needed, return with an empty JSON array.
+    3. If the code is already well refactored and no suggestions are needed, return with "No suggestions needed".
     4. Avoid giving generic or superficial comments.
     5. Only suggest improvements that address actual refactoring problems, bug, etc.
     
