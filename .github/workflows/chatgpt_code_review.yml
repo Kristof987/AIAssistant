@@ -167,7 +167,7 @@ jobs:
               
                 json_body=$(jq -n \
                   --arg body "$comment" \
-                  --arg path "$review_file" \
+                  --arg path "$file_name" \
                   --argjson position "$line" \
                   --arg commit_id "${{ github.event.pull_request.head.sha }}" \
                   '{
