@@ -47,7 +47,6 @@ def run_ruff_linter(code, file_path):
     )
 
     print("Response: ")
-
     response = conversation.run(prompt)
     command_list = json.loads(response)
 
