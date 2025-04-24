@@ -144,14 +144,14 @@ jobs:
           PR_NUMBER=${{ github.event.pull_request.number }}
           REPO=${{ github.repository }}
           
-          for review_file in tmp/*; do
+          find tmp -type f -name "*.txt" | while read -r review_file; do
               file_name=$(basename "$review_file" | sed 's/_review.*\.txt$//')
             
               echo "📄 Fájl: $file_name → Review: $review_file"
             
               review_content=$(cat "$review_file")
             
-              echo "Posting inline comment for $file"
+              echo "Posting inline comment for $file_name"
 
               cleaned_review=$(echo "review_content" | sed 's/```json//g' | sed 's/```//g')
               final_review=$(echo "$cleaned_review" | tr -d '\000-\031')
