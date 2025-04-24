@@ -77,6 +77,7 @@ def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_file
                                                     f"The suggestions should contain the static analysis tool suggestions and also your own suggestions (if you found)"
                                                     f"It is important to only review the code regarding static analysis!"
                                                     f"If the code is already well written, please write 'No suggestions needed'."
+                                                    f"Return only valid JSON without Markdown formatting or explanation. Do not use triple backticks (```), and do not add any text before or after the JSON."
                                                     f"Write all of the suggestions into the following json format:"
                                                     '''{
                                                     'line': line_number,
