@@ -150,7 +150,8 @@ jobs:
               echo "📄 Fájl: $file_name → Review: $review_file"
             
               review_content=$(cat "$review_file")
-            
+              echo "$review_content"
+             
               echo "Posting inline comment for $file_name"
 
               cleaned_review=$(echo "review_content" | sed 's/```json//g' | sed 's/```//g')
