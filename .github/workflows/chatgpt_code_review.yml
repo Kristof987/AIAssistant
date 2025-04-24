@@ -144,7 +144,7 @@ jobs:
           PR_NUMBER=${{ github.event.pull_request.number }}
           REPO=${{ github.repository }}
           
-          find tmp -type f -name "*.txt" | while read -r review_file; do
+          find tmp -type f -name "*_tmp_llm_review*.txt" | while read -r review_file; do
               file_name=$(echo "$review_file" | sed -E 's|.*/tmp/(.*)_tmp_llm_review.*\.txt$|\1|')
             
               echo "📄 Fájl: $file_name → Review: $review_file"
