@@ -42,7 +42,6 @@ def run_ruff_linter(code):
     prompt = RUFF_LINTER_PROMPT.format(
         code = code
     )
-
     response = conversation.run(prompt)
 
     result = subprocess.run([response], capture_output=True, text=True)
