@@ -124,7 +124,7 @@ jobs:
       - name: Add dot at the start of every line in every text file
         run: |
           echo "Adding dot prefix to each line..."
-          find . -type f -not -path "./.git/*" -not -path "./tmp/*" | grep -v "json_extracter.py" | while read file; do
+          find . -type f -not -path "./.git/*" -not -path "./tmp/*" | grep -v "json_extracter.py" | grep -v "parse_file_name.py" | while read file; do
             if file "$file" | grep -q "text"; then
               sed -i 's/^/./' "$file"
             fi
@@ -145,7 +145,7 @@ jobs:
           REPO=${{ github.repository }}
           
           find tmp -type f -name "*_tmp_llm_review*.txt" | while read -r review_file; do
-              file_name=$(echo "$review_file" | sed -E 's|.*/tmp/(.*)_tmp_llm_review.*\.txt$|\1|')
+              file_name=$(python3 .github/scripts/parse_file_name.py "$review_file")
             
               echo "📄 Fájl: $file_name → Review: $review_file"
             
