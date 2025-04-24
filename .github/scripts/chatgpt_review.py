@@ -45,7 +45,7 @@ def run_ruff_linter(code):
 
     response = conversation.run(prompt)
 
-    result = subprocess.run(["ruff", response], capture_output=True, text=True)
+    result = subprocess.run([response], capture_output=True, text=True)
     return result.stdout.strip()
 
 def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_files):
