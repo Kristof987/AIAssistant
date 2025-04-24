@@ -5,16 +5,16 @@ import os
 from langchain_community.chat_models import ChatOpenAI
 from langchain.chains import ConversationChain
 
+current_dir = os.path.dirname(__file__)
+root_path = os.path.abspath(os.path.join(current_dir, "..", ".."))
+sys.path.append(root_path)
+
 from consts.static_analysis_prompt import STATIC_ANALYSIS_PROMPT
 
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 GITHUB_REPO = os.getenv("GITHUB_REPOSITORY")
 PR_NUMBER = os.getenv("GITHUB_EVENT_NUMBER")
-
-current_dir = os.path.dirname(__file__)
-root_path = os.path.abspath(os.path.join(current_dir, "..", ".."))
-sys.path.append(root_path)
 
 HEADERS = {
     "Authorization": f"Bearer {GITHUB_TOKEN}",
