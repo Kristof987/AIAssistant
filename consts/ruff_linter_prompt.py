@@ -18,4 +18,5 @@ RUFF_LINTER_PROMPT = textwrap.dedent("""\
      - The only file in the command should be {file_path}.
      - Do not include any markdown formatting or code fences or the word "python".
      - The output should be a command as an array, without anything else.
+     - The output should contain ruff and check also. Make sure you create a valid prompt.
 """)
