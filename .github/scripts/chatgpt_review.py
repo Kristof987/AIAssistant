@@ -103,7 +103,6 @@ def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_file
                         )
 
                         response = conversation.run(prompt)
-
                         file_path = "tmp/" + changed_file + "_tmp_llm_review_static_analysis.txt"
                         os.makedirs(os.path.dirname(file_path), exist_ok=True)
 
@@ -118,7 +117,6 @@ def write_number_before_line(code):
     return output
 
 def main():
-
     agents = sys.argv[1]
     json_file_path = sys.argv[2]
     excluded_files = sys.argv[3]

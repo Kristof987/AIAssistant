@@ -6,7 +6,7 @@ def extract_between_tmp_and_llm(path):
     if match:
         print(match.group(1))
     else:
-        print("")  # or sys.exit(1)
+        print("")
 
 if __name__ == "__main__":
     extract_between_tmp_and_llm(sys.argv[1])
