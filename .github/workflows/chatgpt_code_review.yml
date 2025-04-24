@@ -145,7 +145,7 @@ jobs:
           REPO=${{ github.repository }}
           
           find tmp -type f -name "*.txt" | while read -r review_file; do
-              file_name=$(basename "$review_file" | sed 's/_review.*\.txt$//')
+              file_name=$(basename "$review_file" | sed 's/_tmp_llm_review.*\.txt$//')
             
               echo "📄 Fájl: $file_name → Review: $review_file"
             

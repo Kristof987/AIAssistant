@@ -53,7 +53,7 @@ def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_file
                         response = conversation.run(f"Review the following code and suggest improvements regarding doc comments:\n\n{numbered_code}\n\n "
                                              f"It is important to only review that the code contains the necessary doc comments, and if not, write doc comments!"
                                              f"If it contains enough comments, and the existing comments are correct, please write 'No suggestions needed'.")
-                        file_path = "tmp/" + changed_file + "_review_doc_comment.txt"
+                        file_path = "tmp/" + changed_file + "_tmp_llm_review_doc_comment.txt"
 
                         os.makedirs(os.path.dirname(file_path), exist_ok=True)
 
@@ -63,7 +63,7 @@ def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_file
                         response = conversation.run(f"Review the following code and suggest improvements regarding refactoring:\n\n{numbered_code}\n\n "
                                                 f"It is important to only review the code regarding refactoring!"
                                                 f"If the code is already well refactored, please write 'No suggestions needed'.")
-                        file_path = "tmp/" + changed_file + "_review_refactor.txt"
+                        file_path = "tmp/" + changed_file + "_tmp_llm_review_refactor.txt"
 
                         os.makedirs(os.path.dirname(file_path), exist_ok=True)
 
@@ -85,7 +85,7 @@ def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_file
                                                     "It is very critical that you answer only as the above object and JSON stringify it as a single string."
                                                     "Don't include any other verbose explanations and don't include the markdown syntax anywhere.")
 
-                        file_path = "tmp/" + changed_file + "_review_static_analysis.txt"
+                        file_path = "tmp/" + changed_file + "_tmp_llm_review_static_analysis.txt"
 
                         os.makedirs(os.path.dirname(file_path), exist_ok=True)
 
