@@ -15,10 +15,7 @@ def do_static_analysis(json_content, file_path):
 
 def main():
     file_path = sys.argv[1]
-    json_file_path = sys.argv[2]
-
-    with open(json_file_path, "r", encoding="utf-8") as f:
-        json_content = json.load(f)
+    json_content = sys.argv[2]
 
     output = do_static_analysis(json_content, file_path)
     print(output)

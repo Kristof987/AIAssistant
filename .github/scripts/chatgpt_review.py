@@ -10,6 +10,7 @@ root_path = os.path.abspath(os.path.join(current_dir, "..", ".."))
 sys.path.append(root_path)
 
 from consts.static_analysis_prompt import STATIC_ANALYSIS_PROMPT
+from consts.ruff_linter_prompt import RUFF_LINTER_PROMPT
 
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
@@ -31,6 +32,21 @@ def get_content(file_path):
     with open(file_path, "r") as file:
         content = file.read()
     return content
+
+def run_ruff_linter(code):
+    llm = ChatOpenAI(model_name="gpt-4o-mini", api_key=OPENAI_API_KEY)
+    conversation = ConversationChain(
+        llm=llm
+    )
+
+    prompt = RUFF_LINTER_PROMPT.format(
+        code = code
+    )
+
+    response = conversation.run(prompt)
+
+    result = subprocess.run(["ruff", response], capture_output=True, text=True)
+    return result.stdout.strip()
 
 def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_files):
 
@@ -75,9 +91,11 @@ def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_file
                         with open(file_path, "w") as file:
                             file.write(response)
                     case "STATIC_ANALYSIS":
-                        result = subprocess.run(["python", ".github/scripts/static_analysis.py", changed_file, json_file_path], capture_output=True, text=True)
+                        json_content = run_ruff_linter(code)
+
+                        result = subprocess.run(["python", ".github/scripts/static_analysis.py", changed_file, json_content], capture_output=True, text=True)
                         print("debug: static analysis result")
-                        print(result)
+                        print(result.stdout.strip())
 
                         prompt = STATIC_ANALYSIS_PROMPT.format(
                             numbered_code = numbered_code,
