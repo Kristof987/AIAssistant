@@ -6,6 +6,8 @@ import json
 from langchain_community.chat_models import ChatOpenAI
 from langchain.chains import ConversationChain
 
+from consts.refactor_prompt import REFACTOR_PROMPT
+
 current_dir = os.path.dirname(__file__)
 root_path = os.path.abspath(os.path.join(current_dir, "..", ".."))
 sys.path.append(root_path)
@@ -89,15 +91,18 @@ def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_file
                         with open(file_path, "w") as file:
                             file.write(response)
                     case "REFACTOR":
-                        response = conversation.run(f"Review the following code and suggest improvements regarding refactoring:\n\n{numbered_code}\n\n "
-                                                f"It is important to only review the code regarding refactoring!"
-                                                f"If the code is already well refactored, please write 'No suggestions needed'.")
+                        prompt = REFACTOR_PROMPT.format(
+                            numbered_code = numbered_code
+                        )
+
+                        response = conversation.run(prompt)
                         file_path = "tmp/" + changed_file + "_tmp_llm_review_refactor.txt"
 
                         os.makedirs(os.path.dirname(file_path), exist_ok=True)
 
                         with open(file_path, "w") as file:
                             file.write(response)
+
                     case "STATIC_ANALYSIS":
                         json_content = run_ruff_linter(code, changed_file)
 
