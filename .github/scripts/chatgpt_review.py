@@ -87,7 +87,6 @@ def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_file
                                                     "Don't include any other verbose explanations and don't include the markdown syntax anywhere.")
 
                         file_path = "tmp/" + changed_file + "_tmp_llm_review_static_analysis.txt"
-
                         os.makedirs(os.path.dirname(file_path), exist_ok=True)
 
                         with open(file_path, "w") as file:
