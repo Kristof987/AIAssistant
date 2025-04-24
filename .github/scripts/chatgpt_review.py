@@ -94,6 +94,8 @@ def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_file
                         )
 
                         response = conversation.run(prompt)
+                        print("Refactor response: ")
+                        print(response)
                         file_path = "tmp/" + changed_file + "_tmp_llm_review_refactor.txt"
 
                         os.makedirs(os.path.dirname(file_path), exist_ok=True)
