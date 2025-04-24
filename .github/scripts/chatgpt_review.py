@@ -1,10 +1,9 @@
 import sys
 import subprocess
 import os
+
 from langchain_community.chat_models import ChatOpenAI
 from langchain.chains import ConversationChain
-
-import numpy
 
 from consts.static_analysis_prompt import STATIC_ANALYSIS_PROMPT
 
