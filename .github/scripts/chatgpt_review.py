@@ -1,6 +1,7 @@
 import sys
 import subprocess
 import os
+import json
 
 from langchain_community.chat_models import ChatOpenAI
 from langchain.chains import ConversationChain
@@ -47,10 +48,11 @@ def run_ruff_linter(code, file_path):
     print("Response: ")
 
     response = conversation.run(prompt)
+    command_list = json.loads(response)
 
-    print(response)
+    print(command_list)
 
-    result = subprocess.run([response], capture_output=True, text=True)
+    result = subprocess.run(command_list, capture_output=True, text=True)
     return result.stdout.strip()
 
 def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_files):
