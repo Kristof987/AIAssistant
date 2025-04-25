@@ -14,6 +14,7 @@ STATIC_ANALYSIS_PROMPT = textwrap.dedent("""\
     3. If the code is already well-written and no suggestions are needed, respond with an empty JSON array.
     4. Avoid giving generic or superficial comments.
     5. Only suggest improvements that address actual static analyses problems, bug, etc.
+    6. Do not suggest any improvements about line length, even though linter suggests it.
                                 
     Here is the code, with added line numbers for your convenience:
     {numbered_code}
