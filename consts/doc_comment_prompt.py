@@ -30,6 +30,8 @@ DOC_COMMENT_PROMPT = textwrap.dedent("""\
      - Ensure the response is a strictly valid JSON that can be parsed directly by `json.loads()`.
      - It should contain only sentences, no need for params or return values in @param or @return block
      - "new_code" should contain the code (of the function, class, etc.) with added doc comments.
+     - "new_code" should contain the regarding code with the added doc comments! It is important, because
+      later we want to give it to a Github PR with the "Commit Suggestion" feature.
      - "line" and "new_code" should be the same line number.
 
     This output will be consumed by another program, so format strictly as described.
