@@ -161,7 +161,7 @@ jobs:
             
               echo "$output"
               echo 
-              echo "$output" | jq -r '.[] | "\(.line)|\(.comment)|\(.new_code)"' | while IFS='|' read -r line comment; do
+              echo "$output" | jq -r '.[] | "\(.line)|\(.comment)|\(.new_code)"' | while IFS='|' read -r line comment new_code; do
                 echo " Line number: $line"
                 echo " Comment: $comment"
                 echo " New code: $new_code"
