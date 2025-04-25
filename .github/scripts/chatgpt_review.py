@@ -78,6 +78,8 @@ def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_file
 
             numbered_code = write_number_before_line(code)
             for agent_type in agents_list:
+                print(f"Agent type: {agent_type}")
+                print(f"Agent list: {agents_list}")
                 match agent_type:
                     case "DOC_COMMENT":
                         prompt = DOC_COMMENT_PROMPT.format(
