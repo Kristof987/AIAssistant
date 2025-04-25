@@ -142,7 +142,6 @@ def main():
     json_file_path = sys.argv[2]
     excluded_files = sys.argv[3]
     changed_files = sys.argv[4]
-
     get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_files)
 
 if __name__ == "__main__":
