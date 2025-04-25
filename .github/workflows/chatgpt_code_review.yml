@@ -161,13 +161,24 @@ jobs:
             
               echo "$output"
               echo 
-              echo "$output" | jq -r '.[] | "\(.line)|\(.comment)|\(.new_code)"' | while IFS='|' read -r line comment new_code; do
+             echo "$output" | jq -c '.[]' | while read -r item; do
+                line=$(echo "$item" | jq -r '.line // empty')
+                comment=$(echo "$item" | jq -r '.comment // empty')
+                new_code=$(echo "$item" | jq -r '.new_code // empty')
+          
                 echo " Line number: $line"
                 echo " Comment: $comment"
                 echo " New code: $new_code"
           
                 if [[ "$review_file" == *_tmp_llm_review_doc_comment.txt ]]; then
-                  comment_body="Suggested docstring change:\`\`\`suggestion\n$new_code\n\`\`\`"
+                  comment_body=$(cat <<EOF
+                  Suggested docstring change:
+                  
+                  \`\`\`suggestion
+                  $new_code
+                  \`\`\`
+                  EOF
+                  )
                 else
                   comment_body="$comment"
                 fi
