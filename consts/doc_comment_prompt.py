@@ -32,7 +32,7 @@ DOC_COMMENT_PROMPT = textwrap.dedent("""\
      - Add the appropriate docstring.
      - Return the full code block with the docstring included.
      - Return it as a single string suitable for GitHub's "Commit Suggestion" feature (i.e., the entire code block must be returned, not just the docstring).
-     - Do NOT wrap it in triple backticks or a JSON object. Just return the code.
+     - Do NOT wrap it in triple backticks or a JSON object.
 
     This output will be consumed by another program, so format strictly as described.
 
