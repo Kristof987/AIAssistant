@@ -7,6 +7,7 @@ def do_static_analysis(json_content, file_path):
     for entry in json_content:
         print(entry["filename"])
         print(entry["fix"])
+
         if entry["filename"].endswith("AIAssistant/" + file_path) or entry["filename"].endswith("AIAssistant\\" + file_path):
             if "fix" in entry and entry["fix"] is not None and "message" in entry["fix"]:
                 bugs.append(f"{entry['fix']['message']} from line {entry['fix']['edits'][0]['location']}")
