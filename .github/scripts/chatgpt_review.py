@@ -6,6 +6,8 @@ import json
 from langchain_community.chat_models import ChatOpenAI
 from langchain.chains import ConversationChain
 
+from consts.doc_comment_prompt import DOC_COMMENT_PROMPT
+
 current_dir = os.path.dirname(__file__)
 root_path = os.path.abspath(os.path.join(current_dir, "..", ".."))
 sys.path.append(root_path)
@@ -79,15 +81,19 @@ def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_file
             for agent_type in agents_list:
                 match agent_type:
                     case "DOC_COMMENT":
-                        response = conversation.run(f"Review the following code and suggest improvements regarding doc comments:\n\n{numbered_code}\n\n "
-                                             f"It is important to only review that the code contains the necessary doc comments, and if not, write doc comments!"
-                                             f"If it contains enough comments, and the existing comments are correct, please write 'No suggestions needed'.")
+                        prompt = DOC_COMMENT_PROMPT.format(
+                            numbered_code=numbered_code
+                        )
+
+                        response = conversation.run(prompt)
+
                         file_path = "tmp/" + changed_file + "_tmp_llm_review_doc_comment.txt"
 
                         os.makedirs(os.path.dirname(file_path), exist_ok=True)
 
                         with open(file_path, "w") as file:
                             file.write(response)
+
                     case "REFACTOR":
                         prompt = REFACTOR_PROMPT.format(
                             numbered_code = numbered_code
@@ -106,7 +112,10 @@ def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_file
                     case "STATIC_ANALYSIS":
                         json_content = run_ruff_linter(code, changed_file)
 
-                        result = subprocess.run(["python", ".github/scripts/static_analysis.py", changed_file, json_content], capture_output=True, text=True)
+                        with open('static_output.json', 'w') as f:
+                            f.write(json_content)
+
+                        result = subprocess.run(["python", ".github/scripts/static_analysis.py", changed_file], capture_output=True, text=True)
                         print("debug: static analysis result")
                         print(result.stdout.strip())
 

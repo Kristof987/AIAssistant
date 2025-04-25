@@ -15,3 +15,5 @@ README.md
 consts/static_analysis_prompt.py
 consts/__init__.py
 consts/ruff_linter_prompt.py
+consts/refactor_prompt.py
+consts/doc_comment_prompt.py

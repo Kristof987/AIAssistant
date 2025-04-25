@@ -115,7 +115,7 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         shell: bash
         run: |
-          export AGENTS_ARRAY="STATIC_ANALYSIS REFACTOR"
+          export AGENTS_ARRAY="STATIC_ANALYSIS REFACTOR DOC_COMMENT"
           echo "AGENTS_ARRAY: '$AGENTS_ARRAY'"
           
           python .github/scripts/control_agent.py "$AGENTS_ARRAY" lint_reports/ruff_output.json "${{ steps.get_excluded_files.outputs.excluded_files }}" "${{ env.CHANGED_FILES }}"
