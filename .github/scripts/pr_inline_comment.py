@@ -12,7 +12,7 @@ PR_NUMBER = os.getenv("GITHUB_EVENT_NUMBER")
 print("token: ")
 print(GITHUB_TOKEN)
 
-pattern = os.path.join("./tmp", "*_tmp_llm_review*.txt")
+pattern = os.path.join("tmp", "*_tmp_llm_review*.txt")
 
 g = Github(GITHUB_TOKEN)
 repo = g.get_repo(GITHUB_REPO)
@@ -20,8 +20,8 @@ pr = repo.get_pull(int(PR_NUMBER))
 commit = repo.get_commit(pr.head.sha)
 
 def comment_on_pr():
-    for name in os.listdir("tmp"):
-        full_path = os.path.join("tmp", name)
+    for name in os.listdir("tmp/.github"):
+        full_path = os.path.join("tmp/.github", name)
         print("📄" if os.path.isfile(full_path) else "📁", full_path)
 
     for file_path in glob.glob("tmp/*_tmp_llm_review*.txt"):
