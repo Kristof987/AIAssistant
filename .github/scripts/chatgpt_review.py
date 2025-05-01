@@ -11,7 +11,6 @@ root_path = os.path.abspath(os.path.join(current_dir, "..", ".."))
 sys.path.append(root_path)
 
 from consts.static_analysis_prompt import STATIC_ANALYSIS_PROMPT
-from consts.ruff_linter_prompt import RUFF_LINTER_PROMPT
 from consts.refactor_prompt import REFACTOR_PROMPT
 from consts.doc_comment_prompt import DOC_COMMENT_PROMPT
 
@@ -29,27 +28,6 @@ def get_content(file_path):
     with open(file_path, "r") as file:
         content = file.read()
     return content
-
-def run_ruff_linter(code, file_path):
-    llm = ChatOpenAI(model_name="gpt-4o-mini", api_key=OPENAI_API_KEY)
-    conversation = ConversationChain(
-        llm=llm
-    )
-
-    prompt = RUFF_LINTER_PROMPT.format(
-        code = code,
-        file_path = file_path
-    )
-
-    print("Response: ")
-    response = conversation.run(prompt)
-    command_list = json.loads(response)
-
-    print(command_list)
-
-    result = subprocess.run(command_list, capture_output=True, text=True)
-
-    return result.stdout.strip()
 
 def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_files):
 
@@ -83,26 +61,7 @@ def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_file
                         handle_case(REFACTOR_PROMPT, numbered_code, changed_file, "refactor", conversation)
 
                     case "STATIC_ANALYSIS":
-                        json_content = run_ruff_linter(code, changed_file)
-
-                        with open('static_output.json', 'w') as f:
-                            f.write(json_content)
-
-                        result = subprocess.run(["python", ".github/scripts/static_analysis.py", changed_file], capture_output=True, text=True)
-                        print("debug: static analysis result")
-                        print(result.stdout.strip())
-
-                        prompt = STATIC_ANALYSIS_PROMPT.format(
-                            numbered_code = numbered_code,
-                            result = result.stdout.strip()
-                        )
-
-                        response = conversation.run(prompt)
-                        file_path = "tmp/" + changed_file + "_tmp_llm_review_static_analysis.txt"
-                        os.makedirs(os.path.dirname(file_path), exist_ok=True)
-
-                        with open(file_path, "w") as file:
-                            file.write(response)
+                        handle_case(STATIC_ANALYSIS_PROMPT, numbered_code, changed_file, "static_analysis", conversation)
 
 
 def handle_case(prompt_template, numbered_code, changed_file, suffix, conversation):

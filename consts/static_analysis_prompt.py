@@ -1,27 +1,22 @@
 import textwrap
 
 STATIC_ANALYSIS_PROMPT = textwrap.dedent("""\
-    You are reviewing the following code strictly from a static analysis perspective.
-
-    Your task is to provide meaningful and justifiable improvement suggestions, only if they are truly necessary.
+    You are a code reviewer and your task is to analyze the following Python file strictly from a static analysis perspective.
+    This code will be checked with the ruff linter. Your job is going to give review only the parts of the code, which
+    can't be fixed automatically by ruff.
                                 
     Please follow these instructions carefully:
                                 
-    1. Consider both:
-     - the output of the static analysis tool (see below),
-     - and your own reasoning to identify any further improvements.
-    2. Only focus on static analysis aspects (e.g., unused imports, potential bugs, performance, best practices).
-    3. If the code is already well-written and no suggestions are needed, respond with an empty JSON array.
-    4. Avoid giving generic or superficial comments.
-    5. Only suggest improvements that address actual static analyses problems, bug, etc.
-    6. Do not suggest any improvements about line length, even though linter suggests it.
+    
+    1. Only focus on static analysis aspects (e.g., unused imports, potential bugs, performance, best practices).
+    2. If the code is already well-written and no suggestions are needed, respond with an empty JSON array.
+    3. Avoid giving generic or superficial comments.
+    4. Only suggest improvements that address actual static analyses problems, bug, etc.
+    5. Do not suggest any improvements about line length or missing exceptions.
                                 
     Here is the code, with added line numbers for your convenience:
     {numbered_code}
-                                
-    Static analysis tool findings (with line numbers):
-    {result}
-                                
+                                                          
     Return your suggestions in the following exact JSON format, as a single JSON array of objects:
         [
          {{

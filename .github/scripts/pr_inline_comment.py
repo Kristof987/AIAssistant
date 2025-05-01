@@ -30,7 +30,6 @@ def comment_on_pr(suffixes):
         for file in files:
             if any(file.endswith(suffix + ".txt") for suffix in suffixes):
                 full_path = os.path.join(root, file)
-                print("📄 Megfelelő fájl:", full_path)
 
                 with open(full_path, "r") as file:
                     content = file.read()
