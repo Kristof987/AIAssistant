@@ -15,6 +15,10 @@ print(GITHUB_REPO)
 pattern = os.path.join("tmp", "*_tmp_llm_review*.txt")
 
 g = Github(GITHUB_TOKEN)
+
+for repo in g.get_user().get_repos():
+    print("Látható repo:", repo.full_name)
+
 repo = g.get_repo(GITHUB_REPO)
 pr = repo.get_pull(int(PR_NUMBER))
 commit = repo.get_commit(pr.head.sha)
