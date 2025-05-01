@@ -94,6 +94,7 @@ jobs:
           pip install openai jq
           pip install --upgrade langchain langchain-community openai
           pip install ruff
+          pip install PyGithub
 
       - name: Run Ruff and save JSON output
         run: |
