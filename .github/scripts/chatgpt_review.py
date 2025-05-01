@@ -119,6 +119,7 @@ def write_number_before_line(code):
     numbered_lines = [
         f"{i + 1}: {line}" for i, line in enumerate(code.splitlines())
     ]
+
     output = "\n".join(numbered_lines)
     return output
 
