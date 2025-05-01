@@ -25,12 +25,6 @@ HEADERS = {
     "Accept": "application/vnd.github.v3+json",
 }
 
-def is_excluded(file_path, excluded_files_list):
-    if file_path in excluded_files_list:
-        return True
-    else :
-        return False
-
 def get_content(file_path):
     with open(file_path, "r") as file:
         content = file.read()
@@ -69,7 +63,7 @@ def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_file
     )
 
     for changed_file in changed_files_list:
-        if is_excluded(changed_file, excluded_files_list):
+        if changed_file in excluded_files_list:
             print(f"File {changed_file} is excluded from review, moving to next changed file.")
         else:
             print(f"File {changed_file} is included in review, proceeding with review.")
@@ -82,33 +76,10 @@ def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_file
                 print(f"Agent list: {agents_list}")
                 match agent_type:
                     case "DOC_COMMENT":
-                        prompt = DOC_COMMENT_PROMPT.format(
-                            numbered_code=numbered_code
-                        )
-
-                        response = conversation.run(prompt)
-
-                        file_path = "tmp/" + changed_file + "_tmp_llm_review_doc_comment.txt"
-
-                        os.makedirs(os.path.dirname(file_path), exist_ok=True)
-
-                        with open(file_path, "w") as file:
-                            file.write(response)
+                       handle_case(DOC_COMMENT_PROMPT, numbered_code, changed_file, "doc_comment", conversation)
 
                     case "REFACTOR":
-                        prompt = REFACTOR_PROMPT.format(
-                            numbered_code = numbered_code
-                        )
-
-                        response = conversation.run(prompt)
-                        print("Refactor response: ")
-                        print(response)
-                        file_path = "tmp/" + changed_file + "_tmp_llm_review_refactor.txt"
-
-                        os.makedirs(os.path.dirname(file_path), exist_ok=True)
-
-                        with open(file_path, "w") as file:
-                            file.write(response)
+                        handle_case(REFACTOR_PROMPT, numbered_code, changed_file, "refactor", conversation)
 
                     case "STATIC_ANALYSIS":
                         json_content = run_ruff_linter(code, changed_file)
@@ -131,6 +102,18 @@ def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_file
 
                         with open(file_path, "w") as file:
                             file.write(response)
+
+
+def handle_case(prompt_template, numbered_code, changed_file, suffix, conversation):
+    prompt = prompt_template.format(numbered_code=numbered_code)
+    response = conversation.run(prompt)
+
+    file_path = f"tmp/{changed_file}_tmp_llm_review_{suffix}.txt"
+    os.makedirs(os.path.dirname(file_path), exist_ok=True)
+    with open(file_path, "w") as file:
+        file.write(response)
+
+    return response
 
 def write_number_before_line(code):
     numbered_lines = [

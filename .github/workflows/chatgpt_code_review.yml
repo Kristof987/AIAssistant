@@ -138,62 +138,9 @@ jobs:
           git commit -m "Temporary commit to enable full file review"
 
       - name: Post inline review comments
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          PR_NUMBER=${{ github.event.pull_request.number }}
-          REPO=${{ github.repository }}
-          
-          find tmp -type f -name "*_tmp_llm_review*.txt" | while read -r review_file; do
-              file_name=$(python .github/scripts/parse_file_name.py "$review_file")
-            
-              echo "Fájl: $file_name → Review: $review_file"
-            
-              review_content=$(cat "$review_file")
-              echo "$review_content"
-             
-              echo "Posting inline comment for $file_name"
-
-              cleaned_review=$(echo "$review_content" | sed 's/```json//g' | sed 's/```//g')
-              final_review=$(echo "$cleaned_review" | tr -d '\000-\031')
-          
-              output=$(python .github/scripts/json_extracter.py "$final_review")
-            
-              echo "$output"
-              echo 
-             echo "$output" | jq -c '.[]' | while read -r item; do
-                line=$(echo "$item" | jq -r '.line // empty')
-                comment=$(echo "$item" | jq -r '.comment // empty')
-                new_code=$(echo "$item" | jq -r '.new_code // empty')
-          
-                echo " Line number: $line"
-                echo " Comment: $comment"
-                echo " New code: $new_code"
-          
-                if [[ "$review_file" == *_tmp_llm_review_doc_comment.txt ]]; then
-                  comment_body=$'Suggested docstring change:\n\n```suggestion\n'"$new_code"$'\n```'
-                else
-                  comment_body="$comment"
-                fi
-                
-                json_body=$(jq -n \
-                  --arg body "$comment_body" \
-                  --arg path "$file_name" \
-                  --argjson position "$line" \
-                  --arg commit_id "${{ github.event.pull_request.head.sha }}" \
-                  '{
-                    body: $body,
-                    commit_id: $commit_id,
-                    path: $path,
-                    position: $position
-                  }')
-    
-                curl -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
-                  -H "Accept: application/vnd.github.v3+json" \
-                  -d "$json_body" \
-                  https://api.github.com/repos/$REPO/pulls/$PR_NUMBER/comments  
-              done
-          done
+          echo "Posting inline review comments..."
+          python .github/scripts/pr_inline_comment.py
 
       - name: Reset repository to discard temporary commit
         run: |
