@@ -32,25 +32,23 @@ def comment_on_pr(suffixes):
                 full_path = os.path.join(root, file)
                 print("📄 Megfelelő fájl:", full_path)
 
-    for file_path in glob.glob("tmp/*_tmp_llm_review*.txt"):
-        print("file: ")
-        print(file_path)
-        with open(file_path, "r") as file:
-            content = file.read()
-            json_data = json.loads(content)
+                with open(full_path, "r") as file:
+                    content = file.read()
+                    json_data = json.loads(content)
 
-            match = re.search(r'^tmp/(.*)_tmp_llm_review_.*\.txt$', file.name)
+                    match = re.search(r'^tmp/(.*)_tmp_llm_review_.*\.txt$', file.name)
 
-            for entry in json_data:
-                line = entry.get("line")
-                comment = entry.get("comment")
-                print(f"  Line {line}: {comment}")
+                    for entry in json_data:
+                        line = entry.get("line")
+                        comment = entry.get("comment")
+                        print(f"  Line {line}: {comment}")
 
-                pr.create_review_comment(
-                    body=comment,
-                    commit=commit,
-                    path=match.group(1),
-                    line=line
-                )
+                        pr.create_review_comment(
+                            body=comment,
+                            commit=commit,
+                            path=match.group(1),
+                            line=line
+                        )
+
 
 comment_on_pr(suffix_array)
