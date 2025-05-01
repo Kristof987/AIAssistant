@@ -35,8 +35,8 @@ def comment_on_pr():
                 pr.create_review_comment(
                     body=comment,
                     commit=commit,
-                    path=match.group(1),  # Path to the file in the repo
-                    line=line  # IMPORTANT: "position" in diff, not the original line number
+                    path=match.group(1),
+                    line=line
                 )
 
 comment_on_pr()
