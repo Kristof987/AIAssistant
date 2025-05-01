@@ -21,6 +21,8 @@ commit = repo.get_commit(pr.head.sha)
 
 def comment_on_pr():
     for file_path in glob.glob(pattern):
+        print("file: ")
+        print(file_path)
         with open(file_path, "r") as file:
             content = file.read()
             json_data = json.loads(content)
