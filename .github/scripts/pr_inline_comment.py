@@ -12,7 +12,7 @@ PR_NUMBER = os.getenv("GITHUB_EVENT_NUMBER")
 print("token: ")
 print(GITHUB_TOKEN)
 
-pattern = os.path.join("tmp", "*_tmp_llm_review*.txt")
+pattern = os.path.join("./tmp", "*_tmp_llm_review*.txt")
 
 g = Github(GITHUB_TOKEN)
 repo = g.get_repo(GITHUB_REPO)
@@ -25,7 +25,7 @@ def comment_on_pr():
         if os.path.isdir(full_path):
             print("📁 Könyvtár:", full_path)
 
-    for file_path in glob.glob(pattern):
+    for file_path in glob.glob("tmp/*_tmp_llm_review*.txt"):
         print("file: ")
         print(file_path)
         with open(file_path, "r") as file:
