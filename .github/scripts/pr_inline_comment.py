@@ -19,10 +19,18 @@ repo = g.get_repo(GITHUB_REPO)
 pr = repo.get_pull(int(PR_NUMBER))
 commit = repo.get_commit(pr.head.sha)
 
-def comment_on_pr():
-    for name in os.listdir("tmp/.github"):
-        full_path = os.path.join("tmp/.github", name)
-        print("📄" if os.path.isfile(full_path) else "📁", full_path)
+suffix_array = [
+    "_tmp_llm_review_doc_comment",
+    "_tmp_llm_review_static_analysis",
+    "_tmp_llm_review_refactor"
+]
+
+def comment_on_pr(suffixes):
+    for root, dirs, files in os.walk("tmp"):
+        for file in files:
+            if any(file.endswith(suffix + ".txt") for suffix in suffixes):
+                full_path = os.path.join(root, file)
+                print("📄 Megfelelő fájl:", full_path)
 
     for file_path in glob.glob("tmp/*_tmp_llm_review*.txt"):
         print("file: ")
@@ -45,4 +53,4 @@ def comment_on_pr():
                     line=line
                 )
 
-comment_on_pr()
+comment_on_pr(suffix_array)
