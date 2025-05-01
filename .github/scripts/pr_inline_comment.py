@@ -20,6 +20,11 @@ pr = repo.get_pull(int(PR_NUMBER))
 commit = repo.get_commit(pr.head.sha)
 
 def comment_on_pr():
+    for name in os.listdir("."):
+        full_path = os.path.join(".", name)
+        if os.path.isdir(full_path):
+            print("📁 Könyvtár:", full_path)
+
     for file_path in glob.glob(pattern):
         print("file: ")
         print(file_path)
