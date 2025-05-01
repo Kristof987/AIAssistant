@@ -38,3 +38,5 @@ def comment_on_pr():
                     path=match.group(1),  # Path to the file in the repo
                     line=line  # IMPORTANT: "position" in diff, not the original line number
                 )
+
+comment_on_pr()
