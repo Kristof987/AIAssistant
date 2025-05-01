@@ -142,6 +142,11 @@ jobs:
           git commit -m "Temporary commit to enable full file review"
 
       - name: Post inline review comments
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_EVENT_NUMBER: ${{ github.event.pull_request.number }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           echo "Posting inline review comments..."
           python .github/scripts/pr_inline_comment.py
