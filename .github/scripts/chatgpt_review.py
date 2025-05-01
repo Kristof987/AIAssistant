@@ -74,6 +74,7 @@ def get_chatgpt_suggestions(agents, json_file_path, excluded_files, changed_file
             for agent_type in agents_list:
                 print(f"Agent type: {agent_type}")
                 print(f"Agent list: {agents_list}")
+
                 match agent_type:
                     case "DOC_COMMENT":
                        handle_case(DOC_COMMENT_PROMPT, numbered_code, changed_file, "doc_comment", conversation)
