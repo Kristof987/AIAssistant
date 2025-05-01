@@ -9,6 +9,9 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 GITHUB_REPO = os.getenv("GITHUB_REPOSITORY")
 PR_NUMBER = os.getenv("GITHUB_EVENT_NUMBER")
 
+print("repo: ")
+print(GITHUB_REPO)
+
 pattern = os.path.join("tmp", "*_tmp_llm_review*.txt")
 
 g = Github(GITHUB_TOKEN)
