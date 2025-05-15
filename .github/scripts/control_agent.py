@@ -67,7 +67,7 @@ conversation = ConversationChain(
 )
 
 def main():
-    excluded_files = sys.argv[1] #list of excluded files
+    excluded_files = sys.argv[1] # list of excluded files
     changed_files = sys.argv[2] #list of changed files
 
     excluded_files_list = excluded_files.split()

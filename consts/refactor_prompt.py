@@ -21,6 +21,7 @@ REFACTOR_PROMPT = textwrap.dedent("""\
     5. Only suggest improvements that address actual refactoring problems, bug, etc.
 
     Return your suggestions in the following exact JSON format, as a single JSON array of objects:
+        The necessary suggestions are:
         [
          {{
             "line": line_number,

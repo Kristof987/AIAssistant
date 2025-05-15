@@ -23,6 +23,7 @@ STATIC_ANALYSIS_PROMPT = textwrap.dedent("""\
     6. Do not suggest any improvements that can be fixed automatically by ruff.
                                                           
     Return your suggestions in the following exact JSON format, as a single JSON array of objects:
+        The necessary suggestions are:
         [
          {{
             "line": line_number,

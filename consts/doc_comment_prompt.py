@@ -21,6 +21,7 @@ DOC_COMMENT_PROMPT = textwrap.dedent("""\
     5. If a function name is self-explanatory, skip adding doc comments for it!
 
     Return your suggestions in the following exact JSON format, as a single JSON array of objects:
+        The necessary suggestions are:
         [
          {{
             "line": line_number,
@@ -39,7 +40,9 @@ DOC_COMMENT_PROMPT = textwrap.dedent("""\
      - Do not return with the whole block, only a very few lines including the doc comment, so it is possible to use the "Commit Suggestion" feature
      - Do NOT wrap it in triple backticks or a JSON object.
      - This output will be consumed by another program, so format strictly as described.
-     - After your step-by-step thinking, please respond with the json array, like in this example:
+     - After your step-by-step thinking, please respond with the json array.
+     - Before the json array add the following line: "The necessary suggestions are:"
+     - See in this example:
         Here goes your step by step answer....
         The necessary suggestions are:
         [
