@@ -7,15 +7,15 @@ import sys
 from langchain.chains.conversation.base import ConversationChain
 from langchain_community.chat_models import ChatOpenAI
 
+current_dir = os.path.dirname(__file__)
+root_path = os.path.abspath(os.path.join(current_dir, "..", ".."))
+sys.path.append(root_path)
+
 from common.llm_functions import get_llm_response
 from consts import decide_review_tasks_prompt
 from consts.doc_comment_prompt import DOC_COMMENT_PROMPT
 from consts.refactor_prompt import REFACTOR_PROMPT
 from consts.static_analysis_prompt import STATIC_ANALYSIS_PROMPT
-
-current_dir = os.path.dirname(__file__)
-root_path = os.path.abspath(os.path.join(current_dir, "..", ".."))
-sys.path.append(root_path)
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
