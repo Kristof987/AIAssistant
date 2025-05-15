@@ -8,7 +8,7 @@ DECIDE_REVIEW_TASKS_PROMPT = textwrap.dedent("""\
         
     Your options are:
         - doc comments
-        - refactoring
+        - refactor
         - static analysis
     
     Think step-by-step before answering. Here are a few tips but feel free to use your own ideas as well!

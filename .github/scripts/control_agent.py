@@ -76,14 +76,14 @@ def main():
                 print(f"Agent type: {agent_type}")
                 print(f"Agent list: {agent_list}")
 
-                match agent_type:
-                    case "DOC_COMMENT":
+                match agent_type.upper():
+                    case "DOC COMMENTS":
                         handle_case(DOC_COMMENT_PROMPT, numbered_code, changed_file, "doc_comment", conversation)
 
                     case "REFACTOR":
                         handle_case(REFACTOR_PROMPT, numbered_code, changed_file, "refactor", conversation)
 
-                    case "STATIC_ANALYSIS":
+                    case "STATIC ANALYSIS":
                         handle_case(STATIC_ANALYSIS_PROMPT, numbered_code, changed_file, "static_analysis",
                                     conversation)
 
