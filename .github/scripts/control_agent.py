@@ -45,24 +45,18 @@ def handle_case(prompt_template, numbered_code, changed_file, suffix, conversati
 
     print(f"Response: {response}")
 
-    match = re.search(r'The necessary suggestions are:\s*(\[.*\])', response, re.DOTALL)
+    lines = response.split("The necessary suggestions are:", 1)
 
-    if match:
-        json_str = match.group(1)
-        suggestions = json.loads(json_str)
-
-        print(f"Suggestions: {suggestions}")
-
+    if len(lines) > 1:
+        suggestions_str = lines[1].strip()  # Levágja az előtte lévő részt, és whitespace-eket
+        print(f"Suggestions: {suggestions_str}")
         file_path = f"tmp/{changed_file}_tmp_llm_review_{suffix}.txt"
         os.makedirs(os.path.dirname(file_path), exist_ok=True)
+
         with open(file_path, "w") as file:
-            for suggestion in suggestions:
-                # Convert each dictionary to a nicely formatted multiline string
-                for key, value in suggestion.items():
-                    file.write(f"{key}: {value}\n")
-                file.write("\n")
+            file.write(suggestions_str)
     else:
-        print("No JSON found.")
+        print("Line not found: 'The necessary suggestions are:'")
 
 llm = ChatOpenAI(model_name="gpt-4o-mini", api_key=OPENAI_API_KEY)
 
