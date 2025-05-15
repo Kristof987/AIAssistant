@@ -1,4 +1,5 @@
 import ast
+import json
 import os
 import re
 import subprocess
@@ -35,8 +36,8 @@ def get_agent_list(code):
     prompt = decide_review_tasks_prompt.DECIDE_REVIEW_TASKS_PROMPT.format(code=code)
     get_llm_response(prompt)
 
-    match = re.search(r'\[.*\]', prompt)
-    return ast.literal_eval(match.group(0)) if match else []
+    match = re.search(r'\[.*\]', output)
+    return json.loads(match.group(0)) if match else []
 
 def handle_case(prompt_template, numbered_code, changed_file, suffix, conversation):
     prompt = prompt_template.format(numbered_code=numbered_code)
