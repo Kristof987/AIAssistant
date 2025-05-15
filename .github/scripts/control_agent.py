@@ -7,12 +7,11 @@ import sys
 from langchain.chains.conversation.base import ConversationChain
 from langchain_community.chat_models import ChatOpenAI
 
-from consts.optimality_prompt import OPTIMALITY_PROMPT
-
 current_dir = os.path.dirname(__file__)
 root_path = os.path.abspath(os.path.join(current_dir, "..", ".."))
 sys.path.append(root_path)
 
+from consts.optimality_prompt import OPTIMALITY_PROMPT
 from common.llm_functions import get_llm_response
 from consts import decide_review_tasks_prompt
 from consts.doc_comment_prompt import DOC_COMMENT_PROMPT
