@@ -15,12 +15,19 @@ DECIDE_REVIEW_TASKS_PROMPT = textwrap.dedent("""\
         - What is the code about? What does it do? What are the important parts of it?
         - What are your review options are?
         - What are the potential improvements?
-        - Does the code really need doc comments or maybe the function names are self-explanatory?
-        - Does the code really need refactoring or the corrent solution is already good enough?
-        - Does the code really need static analysis or the code format and structure is already perfect?
+    
+    Here are some cases when the code is correct:
+        - A function name is self-explanatory -> Doc comment is not necessary (Example: "def get_user_name()")
+        - The current solution is already good enough -> It can be done in a better way but it is not necessary (Example:
+            numbers = [1, 2, 3, 4, 5]
+            squares = []
+            for num in numbers:
+                squares.append(num * num)) -> It can be done in two lines instead of four but it is not necessary
+        - The code is already fine regarding static analysis -> Only line length or missing exceptions are the problem (At most cases it's not crucial)
         
     Please follow these instructions carefully:
         - Your task is ONLY to decide which review aspects are necessary for the code.
+        - Only return the review aspects that are necessary. Some of them may not be necessary.
         - Do not suggest any actual improvements or code snippets, just the necessary options.
         - After your step-by-step thinking, please respond with an array, exactly like this:
             The necessary review aspects are: <necessary review aspects as an array> 
