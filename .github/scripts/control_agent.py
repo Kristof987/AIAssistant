@@ -7,6 +7,8 @@ import sys
 from langchain.chains.conversation.base import ConversationChain
 from langchain_community.chat_models import ChatOpenAI
 
+from consts.optimality_prompt import OPTIMALITY_PROMPT
+
 current_dir = os.path.dirname(__file__)
 root_path = os.path.abspath(os.path.join(current_dir, "..", ".."))
 sys.path.append(root_path)
@@ -95,6 +97,9 @@ def main():
 
                     case "STATIC ANALYSIS":
                         handle_case(STATIC_ANALYSIS_PROMPT, numbered_code, changed_file, "static_analysis",
+                                    conversation)
+                    case "OPTIMALITY":
+                        handle_case(OPTIMALITY_PROMPT, numbered_code, changed_file, "optimality",
                                     conversation)
 
 if __name__ == "__main__":

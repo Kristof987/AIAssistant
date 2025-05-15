@@ -12,6 +12,13 @@ REFACTOR_PROMPT = textwrap.dedent("""\
     - What are the potential refactoring improvements?
     - Why is the improvement necessary? Is it really necessary?
 
+    Here are some cases when the code is correct:
+    - The current solution is already good enough -> It can be done in a better way but it is not necessary (Example:
+        numbers = [1, 2, 3, 4, 5]
+        squares = []
+        for num in numbers:
+            squares.append(num * num)) -> It can be done in two lines instead of four but it is not necessary
+
     Please follow these instructions carefully:
     
     1. Only focus on improvements, that somehow refactors the code.

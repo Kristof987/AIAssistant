@@ -7,10 +7,15 @@ DOC_COMMENT_PROMPT = textwrap.dedent("""\
     Here is the code, with added line numbers for your convenience:
     {numbered_code}
 
-    Think step-by-step before answering. Here's a few tips:
+    Think step-by-step before answering. Here are a few tips but feel free to use your own ideas as well!
     - What is the code about? What does it do? What are the important parts of it?
     - What are the potential doc comment improvements?
     - Why is the improvement necessary? Is it really necessary?
+
+    Here are some cases when the code is correct:
+    - A function name is self-explanatory -> Doc comment is not necessary (Example: "def get_user_name()")
+    - A function does something so simple that it is easy to understand only by reading it -> Doc comment is not necessary (Example: getter-setter functions)
+    - A function uses variable names that are self-explanatory -> Doc comment is not necessary (Example: "sum_of_numbers, divided_by_two" - Easy to understand what is happening)
 
     Please follow these instructions carefully:
 
