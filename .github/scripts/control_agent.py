@@ -1,7 +1,7 @@
 import ast
 import os
 import re
-import subprocess
+import json
 import sys
 
 from langchain.chains.conversation.base import ConversationChain
@@ -43,12 +43,20 @@ def handle_case(prompt_template, numbered_code, changed_file, suffix, conversati
     prompt = prompt_template.format(numbered_code=numbered_code)
     response = conversation.run(prompt)
 
-    file_path = f"tmp/{changed_file}_tmp_llm_review_{suffix}.txt"
-    os.makedirs(os.path.dirname(file_path), exist_ok=True)
-    with open(file_path, "w") as file:
-        file.write(response)
+    match = re.search(r'The necessary suggestions are:\s*(\[.*\])', response, re.DOTALL)
 
-    return response
+    if match:
+        json_str = match.group(1)
+        suggestions = json.loads(json_str)
+
+        print(f"Suggestions: {suggestions}")
+
+        file_path = f"tmp/{changed_file}_tmp_llm_review_{suffix}.txt"
+        os.makedirs(os.path.dirname(file_path), exist_ok=True)
+        with open(file_path, "w") as file:
+            file.write(suggestions)
+    else:
+        print("No JSON found.")
 
 llm = ChatOpenAI(model_name="gpt-4o-mini", api_key=OPENAI_API_KEY)
 
