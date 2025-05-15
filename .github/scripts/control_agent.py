@@ -56,7 +56,8 @@ def handle_case(prompt_template, numbered_code, changed_file, suffix, conversati
         file_path = f"tmp/{changed_file}_tmp_llm_review_{suffix}.txt"
         os.makedirs(os.path.dirname(file_path), exist_ok=True)
         with open(file_path, "w") as file:
-            file.write(suggestions)
+            for suggestion in suggestions:
+                file.write(f"{suggestion}\n")
     else:
         print("No JSON found.")
 
