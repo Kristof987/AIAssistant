@@ -2,7 +2,6 @@ import textwrap
 
 DOC_COMMENT_PROMPT = textwrap.dedent("""\
     You are reviewing the following code strictly from doc comment perspective.
-
     Your task is to add meaningful and exhustive doc comments to the code.
 
     Please follow these instructions carefully:
@@ -10,7 +9,8 @@ DOC_COMMENT_PROMPT = textwrap.dedent("""\
     1. Only focus on doc comments.
     2. Write maximum a few lines of doc comments for each function, class, etc.
     3. If the code already contains the necessary doc comments, respond with an empty JSON array.
-    4. Avoid giving generic or superficial comments.
+    4. Avoid giving generic or superficial comments. The goal is to get suggestions that makes sense in real life.
+    5. If a function name is self-explanatory, skip adding doc comments for it!
 
     Here is the code, with added line numbers for your convenience:
     {numbered_code}

@@ -119,7 +119,7 @@ jobs:
           export AGENTS_ARRAY="STATIC_ANALYSIS REFACTOR DOC_COMMENT"
           echo "AGENTS_ARRAY: '$AGENTS_ARRAY'"
           
-          python .github/scripts/control_agent.py "$AGENTS_ARRAY" lint_reports/ruff_output.json "${{ steps.get_excluded_files.outputs.excluded_files }}" "${{ env.CHANGED_FILES }}"
+          python .github/scripts/control_agent.py "${{ steps.get_excluded_files.outputs.excluded_files }}" "${{ env.CHANGED_FILES }}"
 
       - name: Add dot at the start of every line in every text file
         run: |

@@ -10,7 +10,7 @@ STATIC_ANALYSIS_PROMPT = textwrap.dedent("""\
     
     1. Only focus on static analysis aspects (e.g., unused imports, potential bugs, performance, best practices).
     2. If the code is already well-written and no suggestions are needed, respond with an empty JSON array.
-    3. Avoid giving generic or superficial comments.
+    3. Avoid giving generic or superficial comments. The goal is to get suggestions that makes sense in real life.
     4. Only suggest improvements that address actual static analyses problems, bug, etc.
     5. Do not suggest any improvements about line length or missing exceptions.
                                 
