@@ -34,6 +34,7 @@ def comment_on_pr(suffixes):
 
                 with open(full_path, "r") as file:
                     content = file.read()
+
                     json_data = json.loads(content)
 
                     match = re.search(r'^tmp/(.*)_tmp_llm_review_.*\.txt$', file.name)

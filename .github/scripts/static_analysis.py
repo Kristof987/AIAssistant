@@ -23,6 +23,7 @@ def main():
         json_content = json.load(f)
 
     output = do_static_analysis(json_content, file_path)
+
     print(output)
 
 if __name__ == "__main__":
