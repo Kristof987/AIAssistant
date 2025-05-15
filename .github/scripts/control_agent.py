@@ -57,7 +57,10 @@ def handle_case(prompt_template, numbered_code, changed_file, suffix, conversati
         os.makedirs(os.path.dirname(file_path), exist_ok=True)
         with open(file_path, "w") as file:
             for suggestion in suggestions:
-                file.write(f"{suggestion}\n")
+                # Convert each dictionary to a nicely formatted multiline string
+                for key, value in suggestion.items():
+                    file.write(f"{key}: {value}\n")
+                file.write("\n")
     else:
         print("No JSON found.")
 
