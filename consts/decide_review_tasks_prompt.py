@@ -11,6 +11,7 @@ DECIDE_REVIEW_TASKS_PROMPT = textwrap.dedent("""\
         - refactor
         - static analysis
         - optimality
+        - security
     
     Think step-by-step before answering. Here are a few tips but feel free to use your own ideas as well!
         - What is the code about? What does it do? What are the important parts of it?

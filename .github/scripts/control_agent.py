@@ -36,6 +36,7 @@ def get_content(file_path):
 def get_agent_list(code):
     prompt = decide_review_tasks_prompt.DECIDE_REVIEW_TASKS_PROMPT.format(code=code)
     response = get_llm_response(prompt)
+
     print(f"Response: {response}")
 
     match = re.search(r'\[.*\]', response)
