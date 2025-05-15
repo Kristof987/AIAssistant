@@ -37,6 +37,7 @@ def get_agent_list(code):
     response = get_llm_response(prompt)
 
     print(f"Response: {response}")
+
     match = re.search(r'\[.*\]', response)
     return ast.literal_eval(match.group(0)) if match else []
 
