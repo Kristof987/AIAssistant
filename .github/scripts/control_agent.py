@@ -7,8 +7,6 @@ import sys
 from langchain.chains.conversation.base import ConversationChain
 from langchain_community.chat_models import ChatOpenAI
 
-from consts.security_prompt import SECURITY_PROMPT
-
 current_dir = os.path.dirname(__file__)
 root_path = os.path.abspath(os.path.join(current_dir, "..", ".."))
 sys.path.append(root_path)
@@ -19,6 +17,7 @@ from consts import decide_review_tasks_prompt
 from consts.doc_comment_prompt import DOC_COMMENT_PROMPT
 from consts.refactor_prompt import REFACTOR_PROMPT
 from consts.static_analysis_prompt import STATIC_ANALYSIS_PROMPT
+from consts.security_prompt import SECURITY_PROMPT
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
@@ -37,7 +36,6 @@ def get_content(file_path):
 def get_agent_list(code):
     prompt = decide_review_tasks_prompt.DECIDE_REVIEW_TASKS_PROMPT.format(code=code)
     response = get_llm_response(prompt)
-
     print(f"Response: {response}")
 
     match = re.search(r'\[.*\]', response)
