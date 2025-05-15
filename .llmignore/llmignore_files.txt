@@ -18,3 +18,4 @@ consts/refactor_prompt.py
 consts/doc_comment_prompt.py
 consts/decide_review_tasks_prompt.py
 consts/optimality_prompt.py
+consts/security_prompt.py

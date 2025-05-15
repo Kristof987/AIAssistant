@@ -7,6 +7,8 @@ import sys
 from langchain.chains.conversation.base import ConversationChain
 from langchain_community.chat_models import ChatOpenAI
 
+from consts.security_prompt import SECURITY_PROMPT
+
 current_dir = os.path.dirname(__file__)
 root_path = os.path.abspath(os.path.join(current_dir, "..", ".."))
 sys.path.append(root_path)
@@ -102,6 +104,8 @@ def main():
                     case "OPTIMALITY":
                         handle_case(OPTIMALITY_PROMPT, numbered_code, changed_file, "optimality",
                                     conversation)
+                    case "SECURITY":
+                        handle_case(SECURITY_PROMPT, numbered_code, changed_file, "security", conversation)
 
 if __name__ == "__main__":
     main()

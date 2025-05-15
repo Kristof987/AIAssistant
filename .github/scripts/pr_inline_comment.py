@@ -24,6 +24,7 @@ suffix_array = [
     "_tmp_llm_review_static_analysis",
     "_tmp_llm_review_refactor"
     "_tmp_llm_review_optimality",
+    "_tmp_llm_review_security",
 ]
 
 def comment_on_pr(suffixes):

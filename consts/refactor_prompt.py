@@ -7,7 +7,7 @@ REFACTOR_PROMPT = textwrap.dedent("""\
     Here is the code, with added line numbers for your convenience:
     {numbered_code}
 
-    Think step-by-step before answering. Here's a few tips:
+    Think step-by-step before answering. Here are a few tips but feel free to use your own ideas as well! Answer these questions!
     - What is the code about? What does it do? What are the important parts of it?
     - What are the potential refactoring improvements?
     - Why is the improvement necessary? Is it really necessary?
