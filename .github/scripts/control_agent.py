@@ -11,6 +11,7 @@ current_dir = os.path.dirname(__file__)
 root_path = os.path.abspath(os.path.join(current_dir, "..", ".."))
 sys.path.append(root_path)
 
+from consts.commit_message_prompt import COMMIT_MESSAGE_PROMPT
 from consts.optimality_prompt import OPTIMALITY_PROMPT
 from common.llm_functions import get_llm_response
 from consts import decide_review_tasks_prompt
@@ -18,6 +19,8 @@ from consts.doc_comment_prompt import DOC_COMMENT_PROMPT
 from consts.refactor_prompt import REFACTOR_PROMPT
 from consts.static_analysis_prompt import STATIC_ANALYSIS_PROMPT
 from consts.security_prompt import SECURITY_PROMPT
+from get_pr_comments import get_commit_messages
+from pr_inline_comment import comment_on_commit
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
@@ -41,6 +44,13 @@ def get_agent_list(code):
 
     match = re.search(r'\[.*\]', response)
     return ast.literal_eval(match.group(0)) if match else []
+
+def parse_llm_commit_feedback(llm_response):
+    for line in llm_response.splitlines():
+        if line.strip().startswith("The commit messages are good."):
+            return line.strip()
+        elif line.strip().startswith("The commit messages are not good enough."):
+            return line.strip()
 
 def handle_case(prompt_template, numbered_code, changed_file, suffix, conversation):
     prompt = prompt_template.format(numbered_code=numbered_code)
@@ -74,6 +84,9 @@ def main():
 
     excluded_files_list = excluded_files.split()
     changed_files_list = changed_files.split()
+
+    commit_response = parse_llm_commit_feedback(get_llm_response(COMMIT_MESSAGE_PROMPT.format(commit_messages=get_commit_messages())))
+    comment_on_commit(commit_response)
 
     for changed_file in changed_files_list:
         if changed_file in excluded_files_list:

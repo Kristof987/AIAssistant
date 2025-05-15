@@ -27,6 +27,7 @@ suffix_array = [
     "_tmp_llm_review_security",
 ]
 
+
 def comment_on_pr(suffixes):
     for root, dirs, files in os.walk("tmp"):
         for file in files:
@@ -51,6 +52,17 @@ def comment_on_pr(suffixes):
                             path=match.group(1),
                             line=line
                         )
+
+
+def comment_on_commit(content):
+    print(f"Commit status: {content}")
+
+    pr.create_review_comment(
+        body=content,
+        commit=commit,
+        path="",
+        line=0
+    )
 
 
 comment_on_pr(suffix_array)
