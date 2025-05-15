@@ -85,6 +85,7 @@ def main():
             numbered_code = write_number_before_line(code)
 
             for agent_type in agent_list:
+
                 print(f"Agent type: {agent_type}")
                 print(f"Agent list: {agent_list}")
 
