@@ -43,6 +43,8 @@ def handle_case(prompt_template, numbered_code, changed_file, suffix, conversati
     prompt = prompt_template.format(numbered_code=numbered_code)
     response = conversation.run(prompt)
 
+    print(f"Response: {response}")
+
     match = re.search(r'The necessary suggestions are:\s*(\[.*\])', response, re.DOTALL)
 
     if match:
