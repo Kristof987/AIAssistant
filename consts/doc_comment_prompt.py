@@ -36,12 +36,6 @@ DOC_COMMENT_PROMPT = textwrap.dedent("""\
         ]
 
     Output requirements:
-     - Only return the JSON array. No explanations, no Markdown (like ```), no additional text.
-     - Do not include any formatting or code fences.
-     - Ensure the response is a strictly valid JSON that can be parsed directly by `json.loads()`.
-     - Add the appropriate docstring, but do not include information like return types, parameters, etc.
-     - Return the code block with the docstring included.
-     - Return it as a single string suitable for GitHub's "Commit Suggestion" feature
      - Do not return with the whole block, only a very few lines including the doc comment, so it is possible to use the "Commit Suggestion" feature
      - Do NOT wrap it in triple backticks or a JSON object.
      - This output will be consumed by another program, so format strictly as described.

@@ -37,9 +37,7 @@ REFACTOR_PROMPT = textwrap.dedent("""\
         ]
 
     Output requirements:
-     - Only return the JSON array. No explanations, no Markdown (like ```), no additional text.
-     - Do not include any formatting or code fences.
-     - Ensure the response is a strictly valid JSON that can be parsed directly by `json.loads()`.
+     - Do not include any formatting or code fences to the JSON block.
      - Work carefully with the line numbers, as they are important for the output.
      - This output will be consumed by another program, so format strictly as described.
      - After your step-by-step thinking, please respond with the json array, like in this example:
