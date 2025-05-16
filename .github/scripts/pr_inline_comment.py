@@ -64,5 +64,15 @@ def comment_on_commit(content):
         line=0
     )
 
+def get_commit_messages():
+    commits_array = []
+
+    for act_commit in pr.get_commits():
+        commits_array.append(act_commit.commit.message)
+
+    print(commits_array)
+
+    return "\n".join(commits_array)
+
 
 comment_on_pr(suffix_array)
