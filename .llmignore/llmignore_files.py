@@ -2,6 +2,7 @@ import consts
 import json
 import os
 
+#test message
 #Store files that should be ignored by the AIAssistant tool in .llmignore/llmignore_files.txt
 #Same rules apply as in a .gitignore file:
 #1. You do not have to add files already existing in the .gitignore file
